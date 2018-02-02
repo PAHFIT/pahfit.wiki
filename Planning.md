@@ -13,6 +13,24 @@
       - does not emphasize that the fitting in for the near- & mid-IR
     - ???
 
+## Features
+  - Science model
+    - Dust features: PAHs, Silicates, Ices
+    - Gas Features: Ionized, Atomic, Molecular (H_2)  
+    - includes intrinsic widths/profiles
+  - Instrument model
+    - spectral resolutions/profiles
+       - allow for variations with wavelength
+  - Fitting
+    - use different fitters
+      - chisqr minimum optimizers
+      - MCMC optimizers (emcee)
+      - grid search?
+    - constraint packs
+      - vary with data and source type
+      - at least: min/max for feature properties including ratios between features
+      - ideal: full prior specifications for more complicated than min/max flat constraints
+
 ## version 1.0
   - Spitzer
   - straight translation of IDL version to python
