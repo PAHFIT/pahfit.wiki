@@ -1,3 +1,3 @@
 Welcome to the pypahfit wiki!
 
-[Development Planning](Planning.md)
+[Development Planning](Planning)
