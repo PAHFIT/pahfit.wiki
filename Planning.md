@@ -3,7 +3,7 @@
   - JD expressed interest in having a different name for repository
   - instead of 'pypahfit' it could be 'pahfit'
   - or we could name it something different
-    - possible works in name: ism, gas, dust, pahs, ices, mid-infrared, near-infrared, absorption, emission
+    - possible words in name: ism, gas, dust, pahs, ices, mid-infrared, near-infrared, absorption, emission
   - please list possibilities here
     - pahfit
       - heritage clear
