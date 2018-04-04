@@ -36,7 +36,7 @@
   - straight translation of IDL version to python
   - update pyISMFit to use astropy.modeling framework
   - Karl
-  - timeframe: 28 Feb 2018
+  - timeframe: Apr/May 2018
 
 ## version 1.1
   - Spitzer+AKARI
