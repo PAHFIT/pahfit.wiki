@@ -110,13 +110,13 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
  - Publication: with ERS team/data, others for galaxy datasets
 
 ## Training sets
-  - it would be good to have publicly available sets of data for training and validation of new models.
+  - it is critical to have publicly available sets of data for training and validation of new models.
   - use them as part of jypter notebooks, tutorials for documentation, automated testing, etc.
   - Spitzer
     - Galaxies: JD/Henrick?
     - MW objects: ??
   - Spitzer+AKARI
-    - Thomas: ??
+    - Broad Galaxy sample: Thomas/JD
   - ISO
     - MW objects: Els?
     - Galaxies: Henrick?
