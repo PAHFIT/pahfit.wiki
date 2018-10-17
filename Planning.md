@@ -1,3 +1,16 @@
+## Summary Timeline
+
+More details below.
+
+| Version | Data        | Released    | Brief Description |
+|---------|-------------|-------------|-------------------|
+| 2.0     | Spitzer     | Spring 2019 | Translation of IDL version |
+| 2.1     | Spitzer+Akari |  Winter 2019 | Extension of 2.0 to include Akari data |
+| 2.2     | ISO         | Fall 2019   | Adaptation of 2.0 to model ISO data |
+| 2.3     | JWST        | Launch + 1 year? | Adaptation of 2.1/2.2 to JWST data |
+
+Note: 2.1/2.2 version numbers may change depending on exact development effort
+
 ## Principles
   - All pull requests will be reviewed by at least one (and hopefully) two of the repository 
     maintainers (currently Karl Gordon, JD Smith, and Els Peteers).
@@ -78,7 +91,7 @@
     - Development versions available, but not advertised until released
  - Training Set / Test:
     - ISO-SWS data of HII Regions, PDRs, evolved stars(?) & 3 galaxies: Els/Alexandros
- - Timeline: Fall 2019
+ - Timeline: Fall 2019?
  - Publication: ?
 
 ## version 2.3
