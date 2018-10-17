@@ -1,5 +1,5 @@
 # pyPAHFit
 
-[Development Planning](Planning)
+[Development Planning and Guidelines](Planning)
 
 [Telecon Agendas & Notes](Telecons)
