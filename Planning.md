@@ -91,7 +91,7 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
     - Development versions available, but not advertised until released
  - Training Set / Test:
     - ISO-SWS data of HII Regions, PDRs, evolved stars(?) & 3 galaxies: Els/Alexandros
- - Timeline: Fall/Winter 2019?
+ - Timeline: Fall 2019?
  - Publication: ?
 
 ## version 2.3
