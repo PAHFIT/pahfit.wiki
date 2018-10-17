@@ -14,8 +14,8 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
 ## Principles
   - All pull requests will be reviewed by at least one (and hopefully) two of the repository 
     maintainers (currently Karl Gordon, JD Smith, and Els Peteers).
-  - IDL PAHFIT version are v1.x.  Python PAHFIT versions are v2.x.
-  - PAHFIT v2.0 publication should be referenced when using the python PAHFIT code at a minimum.
+  - IDL PAHFIT versions are v1.x.  Python PAHFIT versions begin with v2.x.
+  - The original PAHFIT and PAHFIT v2.0 publications should be referenced when using the python PAHFIT code at a minimum.  
 
 ## Name
   - PAHFIT
@@ -28,16 +28,16 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
     - includes intrinsic widths/profiles
   - Instrument model
     - spectral resolutions/profiles
-       - allow for variations with wavelength
+       - allow for variations with wavelength, combinations of instruments, etc.
   - Fitting
-    - use different fitters
+    - abstract the choice of different fitters
       - chisqr minimum optimizers
       - MCMC optimizers (e.g., emcee)
       - grid search?
-    - constraint packs
-      - vary with data and source type
-      - at least: min/max for feature properties including ratios between features
-      - ideal: full prior specifications for more complicated than min/max flat constraints
+    - model constraint packs
+      - vary with data quality and source type
+      - at least: list of and min/max for feature properties, including ratios between features
+      - ideal: full prior specifications for more complicated than min/max flat constraints, parameter ties
 
 ## version 1.0-1.4 (IDL)
   - http://tir.astro.utoledo.edu/jdsmith/research/pahfit.php
@@ -46,17 +46,17 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
  - Updates:
    - Translation of IDL version to Python (with bugfixes)
    - Update PAHFIT to use astropy.modeling framework
-   - Set-up the modular approach for future additions
+   - Set-up the modular approach for future additions and contributions
  - Use different fitters
  - Applicable to: Spitzer data
  - Object focus: galaxy spectra
- - Lead by: Karl/JD
+ - Lead by: Karl/JD/Thomas
  - Developed fully open
     - Official version released when it works
-    - Development versions available, but not advertised till released
+    - Development versions available, but not advertised until release
  - Possible training sets / tests (IDL vs Python):
     - Spitzer data on galaxies (low and high R): Karin?
-    - Spitzer data on galaxies of all types (low R): Henrik?
+    - Spitzer data on galaxies of broad types (low R): Henrik?
     - Spitzer data on HII regions in M33/M83 (low and high R): Els/Alexandros
  - Timeline: Spring 2019
  - Publication:
@@ -66,8 +66,8 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
 
 ## version 2.1
  - Updates:
-    - version 2.0 extended to include Akari data (shorter wavelengths)
-    - Include ices
+    - model extended to include Akari data (shorter wavelengths to 2.5µm)
+    - Include ices, additional dust features and lines
     - Updated attenuation model
  - Applicable to: Akari+Spitzer data
  - Object focus: galaxy spectra
@@ -75,14 +75,14 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
  - Not advertised until paper released
  - Training Set / Test:
     - Akari + Spitzer data on galaxies: Thomas & JD
-    - Spitzer data on galaxies (including ices): Henrik?
- - Timeline: Winter 2019
+    - Larger suite of Spitzer data on galaxies (including ices): Henrik?
+ - Timeline: Fall/Winter 2019
  - Publication: Paper 2 of Thomas’ PhD
 
 ## version 2.2
  - Updates:
     - Modify so it’s applicable to ISO-SWS wavelength and resolution
-    - Add continuum options
+    - Add continuum and PAH feature options
  - Applicable to: ISO-SWS
  - Object focus: PDR spectra (1st priority) & circumstellar spectra (2nd priority)
  - Lead by: Els/Alexandros
@@ -91,12 +91,12 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
     - Development versions available, but not advertised until released
  - Training Set / Test:
     - ISO-SWS data of HII Regions, PDRs, evolved stars(?) & 3 galaxies: Els/Alexandros
- - Timeline: Fall 2019?
+ - Timeline: Fall/Winter 2019?
  - Publication: ?
 
 ## version 2.3
  - Updates:
-    - Make it suitable for real JWST NIRSpec and MIRI data
+    - Adapt existing model and instrument packs to **real** JWST NIRSpec and MIRI data
  - Applicable to: JWST NIRSpec and MIRI spectroscopy
  - Object focus: PDR and galaxy spectra
  - Lead by: All
@@ -110,8 +110,8 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
  - Publication: with ERS team/data, others for galaxy datasets
 
 ## Training sets
-  - it would be good to have publicly available sets of data
-  - use them as part of jypter notebooks, tutorials, automated testing, etc.
+  - it would be good to have publicly available sets of data for training and validation of new models.
+  - use them as part of jypter notebooks, tutorials for documentation, automated testing, etc.
   - Spitzer
     - Galaxies: JD/Henrick?
     - MW objects: ??
@@ -122,6 +122,6 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
     - Galaxies: Henrick?
   - JWST
     - ERS PDR program: Karl/Els/Alexandros/...
-
+    - Resolved/unresolved galaxy spectra: JD/Karin/Henrick/...
 
 
