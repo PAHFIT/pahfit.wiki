@@ -94,20 +94,21 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
  - Timeline: Fall 2019?
  - Publication: ?
 
-## version 2.3
+## versions 2.3/2.4
  - Updates:
-    - Adapt existing model and instrument packs to **real** JWST NIRSpec and MIRI data
+    - Adapt existing model and instrument packs to simulated and real JWST NIRSpec and MIRI data
  - Applicable to: JWST NIRSpec and MIRI spectroscopy
  - Object focus: PDR and galaxy spectra
  - Lead by: All
  - Developed fully open
      - Official version released when it works
      - Development versions available, but not advertised till released
-     - goal to have a preliminary development version based on simulated data before launch
+     - Version 2.3 based on simulated data before launch
+     - Version 2.4 based on real data launch + 6 months (or so)
  - Training Set / Test:
      - Simulated JWST data
      - ERS(/GTO?) JWST data
- - Timeline: Launch + 1 year?
+ - Timeline: Launch and launch + 0.5-1 year?
  - Publications: 
      - PDR-ERS team using ERS data
      - others for galaxy datasets
