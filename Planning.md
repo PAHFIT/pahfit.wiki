@@ -103,11 +103,15 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
  - Developed fully open
      - Official version released when it works
      - Development versions available, but not advertised till released
+     - goal to have a preliminary development version based on simulated data before launch
  - Training Set / Test:
      - Simulated JWST data
      - ERS(/GTO?) JWST data
  - Timeline: Launch + 1 year?
- - Publication: with ERS team/data, others for galaxy datasets
+ - Publications: 
+     - PDR-ERS team using ERS data
+     - others for galaxy datasets
+     - others for any data
 
 ## Training sets
   - it is critical to have publicly available sets of data for training and validation of new models.
