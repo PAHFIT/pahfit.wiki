@@ -1,4 +1,4 @@
-# pyPAHFit
+# PAHFit
 
 [Development Planning and Guidelines](Planning)
 
