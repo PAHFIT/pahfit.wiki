@@ -13,7 +13,7 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
 
 ## Principles
   - All pull requests will be reviewed by at least one (and hopefully) two of the repository 
-    maintainers (currently Karl Gordon, JD Smith, and Els Peteers).
+    maintainers (currently Karl Gordon, JD Smith, and Els Peeters).
   - IDL PAHFIT versions are v1.x.  Python PAHFIT versions begin with v2.x.
   - The original PAHFIT and PAHFIT v2.0 publications should be referenced when using the python PAHFIT code at a minimum.  
 
@@ -118,15 +118,15 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
   - it is critical to have publicly available sets of data for training and validation of new models.
   - use them as part of jypter notebooks, tutorials for documentation, automated testing, etc.
   - Spitzer
-    - Galaxies: JD/Henrick?
-    - MW objects: ??
+    - Galaxies: JD/Henrik?
+    - MW objects: Els?
   - Spitzer+AKARI
     - Broad Galaxy sample: Thomas/JD
   - ISO
     - MW objects: Els?
-    - Galaxies: Henrick?
+    - Galaxies: Henrik?
   - JWST
     - ERS PDR program: Karl/Els/Alexandros/...
-    - Resolved/unresolved galaxy spectra: JD/Karin/Henrick/...
+    - Resolved/unresolved galaxy spectra: JD/Karin/Henrik/...
 
 
