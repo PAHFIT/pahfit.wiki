@@ -6,7 +6,7 @@ More details below.
 |---------|-------------|-------------|-------------------|
 | 2.0     | Spitzer     | Spring 2019 | Translation of IDL version |
 | 2.1     | Spitzer+Akari |  Fall/Winter 2019 | Extension of 2.0 to include Akari data |
-| 2.2     | ISO         | Fall 2019   | Adaptation of 2.0 to model ISO data |
+| 2.2     | ISO         | Fall/Winter 2019   | Adaptation of 2.0 to model ISO data |
 | 2.3     | JWST        | Launch + 1 year? | Adaptation of 2.1/2.2 to JWST data |
 
 Note: 2.1/2.2 version numbers may change depending on exact development effort
@@ -91,8 +91,8 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
     - Development versions available, but not advertised until released
  - Training Set / Test:
     - ISO-SWS data of HII Regions, PDRs, evolved stars(?) & 3 galaxies: Els/Alexandros
- - Timeline: Fall 2019?
- - Publication: ?
+ - Timeline: Fall/Winter 2019
+ - Publication: Yes. 
 
 ## versions 2.3/2.4
  - Updates:
