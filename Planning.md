@@ -85,6 +85,7 @@ Note: 2.1/2.2 version numbers may change depending on exact development effort
     - Add continuum and PAH feature options
  - Applicable to: ISO-SWS
  - Object focus: PDR spectra (1st priority) & circumstellar spectra (2nd priority)
+    - can also use Spitzer spectra to get more PDR/circumstellar examples (at lower resolution)
  - Lead by: Els/Alexandros
  - Developed fully open
     - Official version released when it works
