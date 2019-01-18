@@ -6,4 +6,8 @@
 
 [Development TODO](TODO)
 
-[File Formats]
+***
+
+## Documentation
+
+[File Formats](File Formats)
