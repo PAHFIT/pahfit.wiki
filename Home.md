@@ -10,4 +10,4 @@
 
 ## Documentation
 
-[File Formats](File Formats)
+[File Formats](FileFormats)
