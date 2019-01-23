@@ -6,7 +6,7 @@ Agenda
 - Intro
   - funding via JWST PDR ERS!
   - other news
-- PAHFIT 2.0 progress (see [v2.0](https://github.com/PAHFIT/pahfit/wiki/Planning#version-20-python)
+- PAHFIT 2.0 progress (see [v2.0](https://github.com/PAHFIT/pahfit/wiki/Planning#version-20-python))
   - "straight" translation of IDL PAHFIT
   - with an eye towards the future
   - progress report and what is needed
