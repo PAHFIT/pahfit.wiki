@@ -1,5 +1,20 @@
 # Telecons
 
+## 28 Jan 2019 : Start of monthly telecons
+
+Agenda
+- Intro
+  - funding via JWST PDR ERS!
+  - other news
+- PAHFIT 2.0 progress (see [v2.0](https://github.com/PAHFIT/pahfit/wiki/Planning#version-20-python)
+  - "straight" translation of IDL PAHFIT
+  - with an eye towards the future
+  - progress report and what is needed
+    - [pull requests](https://github.com/PAHFIT/pahfit/pulls?q=is%3Apr+is%3Aclosed)
+- PAHFIT 2.1 and 2.2 progress (see [v2.1](https://github.com/PAHFIT/pahfit/wiki/Planning#version-21) & [v2.2](https://github.com/PAHFIT/pahfit/wiki/Planning#version-22))
+  - updates from Thomas/JD and Els/Alexandros
+- Other topics
+
 ## 30 Jan 2018 : Kickoff
 
 Agenda & notes
