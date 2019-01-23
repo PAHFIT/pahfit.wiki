@@ -17,6 +17,7 @@ Agenda
     - input file format (maybe?)
     - documentation
     - continuous integration tests
+    - [v2.0 Milestone](https://github.com/PAHFIT/pahfit/milestone/2)
 - PAHFIT 2.1 and 2.2 progress (see [v2.1](https://github.com/PAHFIT/pahfit/wiki/Planning#version-21) & [v2.2](https://github.com/PAHFIT/pahfit/wiki/Planning#version-22))
   - updates from Thomas/JD and Els/Alexandros
 - Other topics
