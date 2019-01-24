@@ -5,7 +5,7 @@
 Agenda
 - Intro
   - funding via JWST PDR ERS!
-  - other news (AAS)
+  - other news (AAS: ERS-PI meeting)
 - PAHFIT 2.0 progress (see [v2.0](https://github.com/PAHFIT/pahfit/wiki/Planning#version-20-python))
   - "straight" translation of IDL PAHFIT
   - with an eye towards the future
