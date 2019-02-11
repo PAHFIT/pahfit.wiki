@@ -5,7 +5,14 @@
 Agenda
 - Intro
   - funding via JWST PDR ERS!
-  - other news (AAS: ERS-PI meeting)
+    - NIRSpec/MIRI IFU simulations - STScI
+    - support for Thomas - Toledo
+  - AAS: ERS-PI meeting
+    - Lee Armus - another ERS
+    - working on complimentary(?) python package: CAFE
+    - blend between a template fitter and PAHFIT
+    - should consider a telecon with this group to coordinate
+      - JD to reach out
 - PAHFIT 2.0 progress (see [v2.0](https://github.com/PAHFIT/pahfit/wiki/Planning#version-20-python))
   - "straight" translation of IDL PAHFIT
   - with an eye towards the future
@@ -15,12 +22,18 @@ Agenda
     - [pull requests](https://github.com/PAHFIT/pahfit/pulls?q=is%3Apr+is%3Aclosed)
   - still needed
     - input file format (maybe?)
+      - JD demoed a very flexible YML file format
     - documentation
     - continuous integration tests
     - [v2.0 Milestone](https://github.com/PAHFIT/pahfit/milestone/2)
+      - this milestone has everything, more than needed for v2.0
+      - Karl G. and JD S. to rebalance for v2.0, v2.1, and v2.2 milestones'
 - PAHFIT 2.1 and 2.2 progress (see [v2.1](https://github.com/PAHFIT/pahfit/wiki/Planning#version-21) & [v2.2](https://github.com/PAHFIT/pahfit/wiki/Planning#version-22))
   - updates from Thomas/JD and Els/Alexandros
 - Other topics
+  - push to have v2.0 ready by next telecon
+
+Attendees: Karin S., Cory, Thomas L, Els P., Alexandros, JD S., Karl G., and others
 
 ## 30 Jan 2018 : Kickoff
 
