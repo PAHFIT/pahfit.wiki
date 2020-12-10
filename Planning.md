@@ -5,9 +5,11 @@ More details below.
 | Version | Data        | Released    | Brief Description |
 |---------|-------------|-------------|-------------------|
 | 2.0     | Spitzer     | Spring 2019 | Translation of IDL version |
-| 2.1     | Spitzer+Akari |  Fall/Winter 2019 | Extension of 2.0 to include Akari data |
-| 2.2     | ISO         | Fall/Winter 2019   | Adaptation of 2.0 to model ISO data |
-| 2.3/2.4     | JWST        | Launch & Launch + 1 year? | Adaptation of 2.1/2.2 to JWST data |
+| 2.1     | Spitzer+Akari |  Apr 2021 | Extension of 2.0 to include Akari data |
+| 2.2     | ISO         | Fall 2021   | Adaptation of 2.0 to model ISO data |
+| 2.3     | JWST Sim    | May 2022    | Adaptation of 2.1/2.2 to JWST simulated data |
+| 2.4     | JWST        | Jan 2023    | Adaptation of 2.1/2.2 to JWST based on ERS data|
+| 2.5     | JWST        | May 2023    | Final ERS delivery |
 
 Note: 2.1/2.2 version numbers may change depending on exact development effort
 
