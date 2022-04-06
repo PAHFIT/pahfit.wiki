@@ -1,0 +1,483 @@
+* Towards an updated PAHFIT Model/Interface
+Based on discussions of the April 4th PAHFIT all-hands workshop. 
+
+** Instrument/Science Packs
+
+Separating the concerns of instrumental artifacts and scientific model details is important.  Hence we have proposed separate "instrument" and "science" packs. Internally, information from these two types of packs is combined into a ~pahfit.parameters.Table~ object, which is used both for setting up the models, and inspecting (possibly combined) model results.
+
+*** Instrument Packs
+
+The primary information an instrument pack can convey to the model is:
+
+- The wavelength range of validity of a given spectral segment/channel/order.
+- The Gaussian full-width of the line spread function at any valid wavelength, and its uncertainty (if any). 
+
+Other instrumental details could be implemented, which are "uninteresting" scientifically.  Since instrument packs are "fixed", and implicitly determine which instruments PAHFIT supports, and since different instruments may have different degrees of complexity in their underlying calculations of line widths, a simple class structure for each fully distinct instrument or configuration will suffice.  Example:
+
+#+begin_example
+pahfit.instruments.spitzer.irs.sl1
+pahfit.instruments.spitzer.irs.lh
+pahfit.instruments.akari.irc.nirgrism
+pahfit.instruments.iso.sws
+pahfit.instruments.jwst.nirspec.R2700
+pahfit.instruments.jwst.miri.mrs.ch1
+pahfit.instruments.jwst.miri.lrs
+#+end_example
+
+Each such class inherits from the ~pahfit.instruments.Instruments~ class, and defines two simple methods:
+
+- ~fwhm(wavelength)~ returns a tuple of the full-width-half maximum of an unresolved line at that rest wavelength, and the width uncertainty (~fwhm~, fwhm_unc).  fwhm_unc is ideally ~None~.
+- ~wavelength_range~ returns a (~wave_low~, ~wave_high~) range of validity, which may not encompass the entire spectral range on the array (trimming the bad ends).
+- All wavelengths are in microns.
+
+*** Science Packs
+
+Science packs contain all the scientific model configuration details for building a PAHFIT model.  These include the list of lines and features  present, and the range of values their underlying parameters take.  PAHFIT will distribute a few carefully vetted science packs, but anticipate users may make small alterations to these, or create their own.  The heart of PAHFIT is its science packs.  To offers a flexible format for defining packs, including grouping and identifying components for easier use, PAHFIT employs a simple YAML heirarchical plain-text format, similar to many configuration file formats.  Note that internally, science packs are converted into a ~pahfit.parameters.Table~ tabular format. 
+
+**** An outline of the syntax of a PAHFIT's YAML science packs:
+
+- *Top level*: a named set of individual features (like a single line), or /groups/ of features (like a set of lines, continuum components, etc.)
+  
+- *Elements*: Each group or feature element consists of a ~name~ key, and associated attribute info.  The ~name~ is just a handy means of selecting and working with a feature or a group, and is never interpreted.  All top-level names in a model must be distinct, but otherwise, can be anything. 
+  
+- Each feature or group can have several other associated keys:
+  
+  + ~kind~: The kind of a feature. Current kinds, with description and the feature's format:
+
+    |---------------------+--------------------------------------------+---------------------------|
+    | kind                | Description                                | Underlying Model          |
+    |---------------------+--------------------------------------------+---------------------------|
+    | ~starlight_continuum~ | continuum from starlight emission          | Blackbody                 |
+    | ~dust_continuum~      | underlying dust emission continuum         | Modified Blackbody        |
+    | ~line~                | individual molecular/ionic emission lines  | Gaussian                  |
+    | ~dust_feature~        | resolved dust emission features            | Drude (possibly modified) |
+    | ~attenuation~         | bulk attenuation, including silicate bands | named model               |
+    | ~absorption~          | individual absorption bands, such as H20   | Drude                     |
+    |---------------------+--------------------------------------------+---------------------------|
+
+  + Other attributes, specific to each feature kind (see below).
+
+- In addition, groups can have the following keys:
+  
+  + ~kind~: When set on a group, ~kind~ is inherited by all features in the group.
+    
+  + ~features~: A named /set/ of features in a group, each with their own attributes.
+
+  + 'attribute's (note plural): A list or named set of a particular attribute for a group (e.g. ~wavelengths~).  If names are not included, they are generated from the group name.  If multiple attribute lists are included in a single group, they must have the same length, and names (if any) are taken from the first named set mentioned.
+
+**** Feature attribute format
+
+Feature attributes can be included in one of several related formats, here illustrated with the "wavelength" parameter:
+
+  1. A simple value (fixed, with bounds allowed):
+     
+     #+begin_src yaml
+     wavelength: 9.7
+     #+end_src
+
+  2. A list of simple fixed values, in a group (note plural ~wavelengths~):
+     
+     #+begin_src yaml
+     wavelengths: [9.7, 10.2, 15.8]
+     #+end_src
+       
+  3. A /named/ set of values, inside a group (note plural):
+     
+     #+begin_src yaml
+       cool_group:
+           wavelengths:
+               line1: 9.7
+               other_line: 10.2
+     #+end_src
+     
+  4. With explicit parameter attributes:
+     
+     #+begin_src yaml
+       explicit_group:
+           features:
+               KrVII:
+                   wavelength:
+                       value:  12.813
+                       bounds: [-10%, 1%]
+               PuVII:
+                   wavelength: 1.44444
+     #+end_src
+
+     The latter is the only means of setting /all/ attributes for a parameter. 
+
+**** Attributes by kind
+
+Attributes available depend on the feature's ~kind~:
+
+- All features have an implicit name (from the key atop the feature).
+  
+- All features have a ~kind~ from a fixed set (see above), which can be inherited from their group.
+  
+- Resolved features (~line~, ~dust_feature~) have:
+  
+  + ~wavelength~ - wavelength, in microns
+  + ~fwhm~ - full-width at half-maximum, in microns
+  + ~power~ - total integrated power or intensity (normally unspecified, by default non-negative bounds). Unit depends on units of input spectra (Hz * [unit])
+    
+- Continua (~starlight~ and ~dust_continuum~) have:
+  
+  + ~temperature~ (in Kelvin degrees)
+  + ~tau~ - the emission depth or strength of the continuum (normally unspecified, by default non-negative)
+    
+- Dust features have:
+  
+  + ~wavelength~ (in microns)
+  + ~fwhm~ (in microns)
+  + ~mod_asym~ - modified Drude asymmetry parameter (unitless)
+  + ~power~
+    
+- Attenuation can have:
+  
+  + ~tau~ (normally unspecified, by default non-negative)
+  + ~model~ - a name of the attenuation model to use
+  + ~geometry~ - name, currently ~mixed~ or ~screen~, of the attenuation geometry to use.  If unspecified, ~mixed~ is assumed.
+    
+- Absorption features have:
+  
+  + ~tau~
+  + ~wavelength~
+  + ~fwhm~
+  + ~geometry~
+      
+Each feature attribute can be set to a value directly, or have the following associated information:
+
+- ~value~ - the (single) value of the parameter.
+  
+- ~bounds~:
+  
+  + a list of bounds ~[low, high]~
+    
+  + each of ~low~ or ~high~ can be:
+    
+    * a number
+    * ~None~ for no bound
+    * A percentage, interpreted as a percent offset from value.  E.g. ~[-10%, 10%]~ for 10% range on either side of ~value~.
+
+  + By default there are no bounds, i.e. the parameter is fixed.
+
+  + Including the bounds ~[None, None]~ means the parameter will /freely/ vary.
+
+  + ~bounds~ can also be set at a /group/ level for groups specifying only a /single/ attribute, to set the common bounds for all features in the group.
+
+Any attribute which is unmentioned is allowed to vary, with a default lower bound of 0, and no upper bound.  Any mentioned attributes without bounds are fixed.
+
+**** Example science pack
+
+An example of the format, with several groups, and all parameter kinds:
+   
+#+begin_src yaml
+  # Starlight continuum [params: tau, temperature]
+  starlight:  # Blackbody
+      kind: starlight_continuum
+      temperature: 5000
+
+  # Dust continuum [params: tau, temperature]
+  dustcont: # Modified Blackbodies
+      kind: dust_continuum
+      # shorthand for a group of dust_continuum features.  Naming is automatic.
+      temperatures: [300, 200, 135, 90, 65, 50, 40, 35]
+
+  # Unresolved Lines [params: wavelength, power]
+  H2:  # simple line group, with common bounds for all lines
+      kind: line # Gaussians
+      bounds: [-0.1%, None] # bounds can be set for the entire group
+      # Shorthand for a group of fixed lines.  Names specified.
+      wavelengths: 
+          H2_S(7): 5.5115 
+          H2_S(6): 6.1088
+
+  # Another group of unresolved lines
+  ionic_lines: 
+      kind: line 
+      # Full form of lines with params: name wavelength
+      features:
+          NeII:
+              wavelength:
+                  value:  12.813
+                  bounds: [-10%, 1%] # fractional bounds for wavelength
+              fwhm:
+                  bounds: [-10%, 10%] # giving this line a bit more width variation
+          NeIII:
+              wavelength: 15.555
+              power:
+                  tied: NeIII
+                  ratio: [3, 5]
+
+  # Dust features [params: wavelength, fwhm, mod_asym, power]
+  PAH77:
+      kind: dust_feature # Drude profiles
+      features:
+          PAH77a:
+              wavelength: 7.42
+              fwhm: 0.935
+          PAH77b:
+              wavelength: 7.60
+              fwhm: 0.3344
+          PAH77c:
+              wavelength: 7.85
+              fwhm:
+                  value: 0.416
+                  bounds: [-5%, 15%]
+              mod_asym: 0.25 # indicates a modified/enhanced-asymmetry Drude profile.
+
+  # Attenuation [params: tau, extinction_model]
+  silicate:
+      kind: attenuation
+      extinction_model: kvt
+
+  # Absorption [params: tau, wavelength, fwhm
+  absorption_features:
+      kind: absorption
+      features:
+          H2O_3:
+              wavelength: 3.05
+              fwhm:
+                  value: .406
+                  bounds: [-1%, 10%]
+#+end_src
+
+** Example Usage
+
+Some example usage for preparing and interacting with a model in this UI.
+
+*** Use Spectrum1D for inputs:
+
+
+PAHFIT uses raw ~Spectrum1D~ objects, as long as they are tagged with ~meta~ information identifying the instrument pack, e.g. ~instrument.jwst.nirspec.R1000~.  Such instrument names key directly into ~pahfit.instruments~, which exposes instrument packs via a class heirarchy.
+
+Once the joint-fitter is working, a single model created and updated with multiple ~Spectrum1D~ objects from different instruments (see [[*More advanced example]]).
+
+An example of creating a simple ~Spectrum1D~ with tagged instrument:
+
+#+begin_src python
+  from specutils import Spectrum1D
+  from astropy.nddata import StdDevUncertainty
+  import astropy.units as u
+  import pahfit
+
+  # Get yerself a Spectrum1D object somehow
+  N=100
+  redshift = 0.05
+  flux = np.random.rand(N)*10 * u.mJy
+  flux_unc = StdDevUncertainty(flux/(5+10*np.random.rand(100)))
+  wav = np.linspace(5,28,N)*u.micron
+  spec = Spectrum1D(spectral_axis=wav, flux=flux, uncertainty=flux_unc,
+                    redshift = redshift, meta={"instrument": "jwst.miri.MRS.segment1"))
+  spec = Spectrum1D(spectral_axis=wav, flux=flux, uncertainty=flux_unc,
+                    redshift = redshift, meta={"instrument": "jwst.miri.MRS.segment1"))
+#+end_src
+
+*** Building a model:
+
+A model is created by combining one or more instrument packs and a science pack.  The instrument pack(s) are inferred directly from the input data: a ~Spectrum1D~ (or list of Spectrum1Ds), whose ~metadata~ knows what instrument/mode the spectrum pertains to.
+
+#+begin_src python
+  # Pick desired sci-pack. Creates an underlying params pahfit.parameters.table
+  scipack  = 'extended_exgal.yaml'
+
+  # Create a model, from the instrument-tagged spectra and science packs.
+  mymodel  = pahfit.model(spec, scipack)
+#+end_src
+
+*** Estimating parameter starting guess 
+
+Once a model is created, its starting point can be estimated (guessed).  An advantage of separating this step is it's easy to override, e.g. for cubes (where "borrowing" an average starting position will speed convergence). 
+
+#+begin_src python
+  mymodel.guess(spec)
+  mymodel.plot(spec) # Plot the "guess", with the data
+#+end_src
+
+*** Performing the fit
+
+Can provide updated model results during the fit. 
+
+#+begin_src python
+  mymodel.fit(spec, plot_progress=True)
+#+end_src
+
+*** Inspecting/altering parameter information
+
+As noted above, creating a ~PAHFITModel~ internally creates an ~astropy.parameters.Table~ object, a lightly extended ~astropy.Table~.  After any fit, it also includes the model-estimated covariance information (if any), and can combine arbitrary combinations of features (with uncertainties, of the covariance is available). Since it is also an ~astropy.Table~, all the ~group_by~ etc. functionality of that class can be employed. It also offers its own simple convenience selection functionality for ~group~ and ~kind~.
+
+#+begin_src python
+  # Get parameter Table
+  pm = om.params # all parameters, incuding name, kind, group, and other details
+  om.get_params('NeIII') # By name (same as pm[pm['name'] == 'NeIII'])
+  om.get_params(group='H2') # same as pm[pm['group'] == H2']
+
+  pah77 = om.get_params(group='PAH77').power # integrated intensity and estimated uncertainty, from covariance
+  total_lines = om.get_params(kind='line').power 
+#+end_src
+
+*** Plotting models
+
+Any model can /plot itself/, with or without underlying data.  Each model knows the (possibly disjoint) range of wavelengths to which it applies, and can /sample/ the model with ~samples~ points over that range (for smoother plots)_.
+
+The plot will contain a simple widget for toggling on/off by ~kind~ and ~group~.
+
+#+begin_src python
+  nsamp = 2000
+  mymodel.plot(samples = nsamp)  # plot, without data!
+  mymodel.plot(spec, samples = None) # Plot with data at same wavelength positions
+
+  mymodel.plot(include = ("continuum","lines"))
+#+end_src
+
+*** Saving/restoring models from disk
+
+Models can be saved in any format ~astropy.Table~ supports, though the covariance can only be saved to formats that support ~metadata~ (like asdf and ecsv). 
+
+#+begin_src python
+  # Save to an ASDF (aka FITS TNG) file
+  mymodel.save(file='my_PAHFIT_model.asdf')
+
+  # Or save the table representation to a plain text file
+  mymodel.save(file='my_PAHFIT_model.ecsv')
+
+  # Restore a model from disk and plot it
+  om = pahfit.model.restore('another_older_model.ipac')
+  om.plot()
+#+end_src
+
+*** Inspecting model results
+
+Separating out components of of the model spectrum is easy.  This can be done at /any time/, before or after the model has initial starting parameters estimated, or is fit to data.
+
+Note that all returned model spectra are /masked arrays/, over relevant /parameter bounds/ only.  These model results could be ~Spectrum1D~ objects (or a lightly overloaded version that uses microns for the wavelength by default!).
+
+Same ~samples~ keyword as for plotting.
+
+#+begin_src python
+  # Model "spectrum"
+  model_fit = om.model # full model spectrum
+  pahh11 = om.get_model('PAH11.0', samples = nsamp) # Model of individual feature, by name
+
+  # Grouped features are specified in the sci-pack.  
+  pah7 = om.get_fit(group='PAH77') # w/ default sampling
+  all_lines = om.get_fit(kind='line')
+  h2lines = om.get_fit(group='H2') # All H2 lines (by group)
+  neIII = om.get_fit('NeIII', samples=nsamp) # Just one line, by name
+
+  # Refer to individual components by name
+  cont = om.get_fit(spec, kind='continuum') # at same sampling as the spectrum
+  starlight = om.get_fit('starlight') # default sampling
+
+  # Directly use the lower-level plot engine for plotting any arbitrary model combinations
+  pahfit.plot(spec, cont+starlight+neIII)
+#+end_src
+
+*** More advanced examples
+
+Fitting spectra from multiple instruments at the same time (may include multiple segments/channels of the same instrument). 
+
+#+begin_src python
+  pars = mymodel.params
+  print('Model table: ', pars.info())
+  pars.show_in_notebook()
+
+  # Advanced: do stuff to the underlying astropy.Table if you are
+  # feeling cheeky
+  long_lines = pars['kind'] == 'line' & pars['lam_r'] > 15.
+  pars['amp'][long_lines] *= 1.1
+
+  # Create a model to simultaneous fit with multiple different instruments, use SpectrumCollect as the "grouping"
+  full_spec=SpectrumCollect(...,...)
+
+  my_combo_model = pahfit.model((specNS, specMRS), scipack)
+#+end_src
+
+* Improving speed:
+
+Python PAHFIT is somewhat slow, a bit slower (on my machine) than IDL PAHFIT was.  Once typical spectra have 5-10x as many wavlelength samples, and the model is expanded to have 3-5x as many parameters, this will really start to hurt.  More than several minute fit times on decent hardware are quite likely.  Once the model has settled a bit more, striving for performance gains will be important.
+
+** Python vs. IDL. PAHFIT
+
+Example:  =M101_Nucleus_irs.ipac= (from =/data/=)
+
+*** IDL PAHFIT
+
+With default settings (~xtol=ftol=gtol=1D-10~), the fit converges in:
+
+- 71 "iterations", using 6754 function evals
+- 3.9 seconds
+- 1732 FEVs/second
+ 
+*** Python PAHFIT
+
+With the default ~acc=eps=1D-10~, the fit converges in:
+
+- 6.6s
+- 814 function evaluations
+- 123 FEVs/second
+
+So Python PAHFIT (including overhead) is about 14x slower per model function call, but makes up some of this by converging in fewer calls.
+
+*** Python PAHFIT with Akari+Spitzer
+
+Fitting the Akari + Spitzer SL/LL template spectrum is quite slow at present (v2.1)...
+
+- 58.7s
+- 4566 FEVs
+- 77.8 FeVs/sec (oy!)
+
+Much slower with the new science pack.   A profiler report indicates much of this time in spent
+
+*** Python PAHFIT with ISO-SWS
+
+Anecdotal evidence is that these spectra take minutes to hours to converge.
+
+** Freeze line widths
+
+Allowing all lines and features to vary in position and width is very expensive.  And hopefully (for unresolved lines), unnecessary.
+
+A good instrument and science pack model should nail the position and widths of lines precisely.  Any mismatch in the residuals should be considered an "opportunity to improve" either the rest line wavelength in the sci-pack, or the fwhm estimation at each wavelength in the instrument pack.  There is some concern about NIRSPEC wavelength calibration repeatability, but this should be corrected prior to PAHFIT'ing. 
+
+** Apply /bounding boxes/ to constrain lines/features to local "region of influence"
+
+~astropy.modeling~ includes /bounds/ of significance or /bounding boxes/.  The classic case is a 2D star PSF on a large image; evaluating one stars PSF across the entire image is needlessly wasteful.  Some savings may occur for lines and features. 
+
+~5 * max(fwhm)~ should do it (or 3x for Gaussians, 5x for Drudes; can investigate).
+
+** Profile
+
+Should /profile/ slow fits to see where the time is being spent.  Mostly in the model function(s)?  
+
+** Investigate /machine-compiled/ model-functions
+
+[[https://numba.pydata.org][Numba]] is a nice and very easy-to-use decorator-based framework for transpiling to C, with numpy support.  It is not compatible with scipy functions (which themselves call to compiled C/FORTRAN code).  But the bottommost objective function apparently can be @jit'd: [[https://colab.research.google.com/drive/1JTmiq4EsXvydV1eUJiVE0imLfdSbLYlB?usp=sharing][Example of optimize.leastsq with Numba]].
+
+To use numba we would probably need to re-write the model as a set of simple functions call from the objective function, and give up on ~CompoundModel~. 
+
+** Analytical derivatives
+
+The ~fit_deriv~ callable for fittable models can be used to speed up derivative estimation.
+
+This would mean giving up on the conveniences of the ~CompoundModel~, which in practice might mean just switching to ~scipy.least_squares~ (newer than the ~scipy.leastsq~ that ~LevMarLSQFitter~ uses internally).  It natively supports bounds. 
+
+A very common source of optimization not converging well is human error in the computation of the gradient. You can use ~scipy.optimize.check_grad()~ to check that your gradient is correct. It returns the norm of the different between the gradient given, and a gradient computed numerically.
+
+Some consider analytic derivatives not worth the overhead.  Probably this would be a last resort. 
+
+* Other considerations:
+
+** Covariance matrix
+
+~scipy.optimize.leastsq~ often (almost always?) returns ~None~ for ~cov_x~, which leads to no ~param_cov~ returned from ~astropy.modeling~.  As stated in the ~leastsq~ docs:
+
+#+begin_quote
+A value of ~None~ indicates a singular matrix, which means the curvature in parameters x is numerically flat. 
+#+end_quote
+
+It's not entirely clear why such numerical flatness occurs.  ~LevMarLSQFitter~ simply sets up and drives ~leastsq~, forcibly truncating parameters at their boundaries during the fit, which may interfere with the numerically computed Jacobean/Hessian (this is also how MPFIT handled bounds).  One idea is to use Hessian estimated by [[https://numdifftools.readthedocs.io/en/latest/reference/generated/numdifftools.core.Hessian.html][numdifftool]] after the model has converged at the best fit, and invert it for the covariance matrix.  Would need to check normalization, as in [[https://stats.stackexchange.com/questions/324360/nonlinear-least-squares-how-to-compute-parameter-errors-from-hessian][this stackexchange post]]. 
+
+** Kinematic line structure
+
+At R~3000 (100km/s resolution), non-negligible kinematic broadening or sub-structure may be present in complex regions.  This is clearly /not/ the domain of the instrument pack, but squarely in the science pack regime.  But it woudl also add too much complexity to PAHFIT. A /simple/ handling would be to allow (at model construction time) some ~sigma_velocity~, for quadrature addition to the instrument-pack-returned widths, to slightly dilate all lines/dust features.  Or this could be set per line or group.  Note that this doesn't belong in the science pack, since it varies source to source. 
+
+Much (much) fancier methods exist.  Many other tools specialize, and discriminate between various species in their kinematics.  More sensible to zoom in on individual (sets of) lines and use one of those bespoke kinematic decomposition tools. 
