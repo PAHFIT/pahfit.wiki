@@ -172,21 +172,21 @@ Any attribute which is unmentioned is allowed to vary, with a default lower boun
 An example of the format, with several groups, and all parameter kinds:
    
 #+begin_src yaml
-  # Starlight continuum [params: tau, temperature]
+  # Starlight continuum [attributes: tau, temperature]
   starlight:  # Blackbody
       kind: starlight_continuum
       temperature: 5000
 
-  # Dust continuum [params: tau, temperature]
+  # Dust continuum [attributes: tau, temperature]
   dustcont: # Modified Blackbodies
       kind: dust_continuum
       # shorthand for a group of dust_continuum features.  Naming is automatic.
       temperatures: [300, 200, 135, 90, 65, 50, 40, 35]
 
-  # Unresolved Lines [params: wavelength, power]
+  # Unresolved Lines [attributes: wavelength, power]
   H2:  # simple line group, with common bounds for all lines
       kind: line # Gaussians
-      bounds: [-0.1%, None] # bounds can be set for the entire group
+      bounds: [-0.1%, 0%] # bounds can be set for the entire group, here leftward only
       # Shorthand for a group of fixed lines.  Names specified.
       wavelengths: 
           H2_S(7): 5.5115 
@@ -195,7 +195,7 @@ An example of the format, with several groups, and all parameter kinds:
   # Another group of unresolved lines
   ionic_lines: 
       kind: line 
-      # Full form of lines with params: name wavelength
+      # Full form of lines with attributes: name wavelength
       features:
           NeII:
               wavelength:
@@ -209,7 +209,7 @@ An example of the format, with several groups, and all parameter kinds:
                   tied: NeIII
                   ratio: [3, 5]
 
-  # Dust features [params: wavelength, fwhm, mod_asym, power]
+  # Dust features [attributes: wavelength, fwhm, mod_asym, power]
   PAH77:
       kind: dust_feature # Drude profiles
       features:
@@ -226,12 +226,12 @@ An example of the format, with several groups, and all parameter kinds:
                   bounds: [-5%, 15%]
               mod_asym: 0.25 # indicates a modified/enhanced-asymmetry Drude profile.
 
-  # Attenuation [params: tau, extinction_model]
+  # Attenuation [attributes: tau, extinction_model]
   silicate:
       kind: attenuation
       extinction_model: kvt
 
-  # Absorption [params: tau, wavelength, fwhm
+  # Absorption [attributes: tau, wavelength, fwhm
   absorption_features:
       kind: absorption
       features:
