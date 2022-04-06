@@ -72,13 +72,14 @@ Feature attributes can be included in one of several related formats, here illus
   1. A simple value (fixed, with bounds allowed):
      
      #+begin_src yaml
-     wavelength: 9.7
+       wavelength: 9.7
      #+end_src
 
   2. A list of simple fixed values, in a group (note plural ~wavelengths~):
      
      #+begin_src yaml
-     wavelengths: [9.7, 10.2, 15.8]
+       cool_group:
+           wavelengths: [9.7, 10.2, 15.8]
      #+end_src
        
   3. A /named/ set of values, inside a group (note plural):
