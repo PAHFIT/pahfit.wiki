@@ -195,21 +195,19 @@ An example of the format, with several groups, and all parameter kinds:
   # Another group of unresolved lines
   ionic_lines: 
       kind: line 
-      # Full form of lines with attributes: name wavelength
+      # Full form of lines [attributes: wavelength, power]
       features:
           NeII:
               wavelength:
                   value:  12.813
                   bounds: [-10%, 1%] # fractional bounds for wavelength
-              fwhm:
-                  bounds: [-10%, 10%] # giving this line a bit more width variation
           NeIII:
               wavelength: 15.555
               power:
-                  tied: NeIII
+                  tied: NeIII        # experimental/unimplemented
                   ratio: [3, 5]
 
-  # Dust features [attributes: wavelength, fwhm, mod_asym, power]
+  # Dust features [attributes: wavelength, power, fwhm, mod_asym]
   PAH77:
       kind: dust_feature # Drude profiles
       features:
