@@ -246,12 +246,11 @@ Some example usage for preparing and interacting with a model in this UI.
 
 *** Use Spectrum1D for inputs:
 
+PAHFIT can operate on raw ~Spectrum1D~ objects (or iterables of such objects), as long as each is tagged with ~meta~ information identifying the instrument, e.g. ~instrument.jwst.nirspec.R1000~.  Such instrument names key directly into ~pahfit.instruments~, which provide relevant instrument information to include in the model.
 
-PAHFIT uses raw ~Spectrum1D~ objects, as long as they are tagged with ~meta~ information identifying the instrument pack, e.g. ~instrument.jwst.nirspec.R1000~.  Such instrument names key directly into ~pahfit.instruments~, which exposes instrument packs via a class heirarchy.
+Once the joint-fitter is working, a single model can be created and updated with multiple ~Spectrum1D~ objects, from different instruments (see advanced examples, below).
 
-Once the joint-fitter is working, a single model created and updated with multiple ~Spectrum1D~ objects from different instruments (see advanced examples, below).
-
-An example of creating a simple ~Spectrum1D~ with tagged instrument:
+An example of creating a simple random ~Spectrum1D~ with tagged instrument:
 
 #+begin_src python
   from specutils import Spectrum1D
