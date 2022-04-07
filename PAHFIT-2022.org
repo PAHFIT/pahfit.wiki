@@ -156,16 +156,16 @@ Each feature attribute can be set to a value directly, or have the following ass
   + each of ~low~ or ~high~ can be:
     
     * a number
-    * ~None~ for no bound
-    * A percentage, interpreted as a percent offset from value.  E.g. ~[-10%, 10%]~ for 10% range on either side of ~value~.
+    * ~null~ for no bound
+    * A percentage, interpreted as a percent offset from value.  E.g. ~[-10%, 10%]~ for 10% range on either side of ~value~, or ~[-5%, 0%]~ for a lower bound up to the value.  As a convenience, if the either bound is a percentage, a plain ~0~ in the other bound will be interpreted as a hard stop at the value itself, i.e. the ~[-5%, 0]~ is equivalent to the above.
 
-  + By default there are no bounds, i.e. the parameter is fixed.
+  + By default there are no bounds, i.e. the parameter is fixed at its given value.
 
-  + Including the bounds ~[None, None]~ means the parameter will /freely/ vary.
+  + Including the bounds ~[null, null]~ means the parameter will /freely/ vary.
 
-  + ~bounds~ can also be set at a /group/ level for groups specifying only a /single/ attribute, to set the common bounds for all features in the group.
+  + ~bounds~ can also be set at a /group/ level for groups specifying only a /single/ attribute, to set the common bounds for that attribute for all features in the group.
 
-Any attribute which is unmentioned is allowed to vary, with a default lower bound of 0, and no upper bound.  Any mentioned attributes without bounds are fixed.
+Any attribute which is unmentioned is allowed to vary, with a default lower bound of 0, and no upper bound (~[0, null]~).  
 
 **** Example science pack
 
