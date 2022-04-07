@@ -178,7 +178,7 @@ An example of the format, with several groups, and all parameter kinds:
       temperature: 5000
 
   # Dust continuum [attributes: tau, temperature]
-  dustcont: # Modified Blackbodies
+  dust_cont: # Modified Blackbodies
       kind: dust_continuum
       # shorthand for a group of dust_continuum features.  Naming is automatic.
       temperatures: [300, 200, 135, 90, 65, 50, 40, 35]
