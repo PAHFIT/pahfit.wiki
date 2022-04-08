@@ -108,29 +108,24 @@ Feature attributes can be included in one of several related formats, here illus
 
 **** Attributes by kind
 
-Attributes available depend on the feature's ~kind~:
+Note: Any attribute which is left unspecified in a science pack is allowed to vary, with a default lower bound of 0, and no upper bound (~[0, null]~).  This typically includes line/feature power, continuum \tau, and 
 
-- All features have an implicit name (from the key atop the feature).
+Attributes available depend on the feature's ~kind~.  All features have an implicit name (from the key atop the feature).  All features have a ~kind~, taken from a fixed set (see above), which can be inherited from their group.
   
-- All features have a ~kind~ from a fixed set (see above), which can be inherited from their group.
+- Continua (~starlight~ and ~dust_continuum~) have:
   
+  + ~temperature~ - BB temperature, in Kelvin degrees
+  + ~tau~ - the emission strength of the continuum component (f_\nu units, normally unspecified)
+    
 - Resolved features (~line~, ~dust_feature~) have:
   
   + ~wavelength~ - wavelength, in microns
   + ~fwhm~ - full-width at half-maximum, in microns
   + ~power~ - total integrated power or intensity (normally unspecified, by default non-negative bounds). Unit depends on units of input spectra (Hz * [unit])
     
-- Continua (~starlight~ and ~dust_continuum~) have:
+- Dust features also have:
   
-  + ~temperature~ (in Kelvin degrees)
-  + ~tau~ - the emission depth or strength of the continuum (normally unspecified, by default non-negative)
-    
-- Dust features have:
-  
-  + ~wavelength~ (in microns)
-  + ~fwhm~ (in microns)
-  + ~mod_asym~ - modified Drude asymmetry parameter (unitless)
-  + ~power~
+  + ~mod_asym~ - modified Drude asymmetry parameter (unitless, /proposed/)
     
 - Attenuation can have:
   
@@ -140,7 +135,7 @@ Attributes available depend on the feature's ~kind~:
     
 - Absorption features have:
   
-  + ~tau~
+  + ~tau~ - (unitless, maximum optical depth at feature center)
   + ~wavelength~
   + ~fwhm~
   + ~geometry~
@@ -165,7 +160,9 @@ Each feature attribute can be set to a value directly, or have the following ass
 
   + ~bounds~ can also be set at a /group/ level for groups specifying only a /single/ attribute, to set the common bounds for that attribute for all features in the group.
 
-Any attribute which is unmentioned is allowed to vary, with a default lower bound of 0, and no upper bound (~[0, null]~).  
+- ~tied~ - (/proposed, unimplemented/)  
+
+
 
 **** Example science pack
 
