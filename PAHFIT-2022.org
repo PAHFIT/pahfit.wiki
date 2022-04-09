@@ -375,17 +375,15 @@ Same ~samples~ keyword as for plotting.
 Fitting spectra from multiple instruments at the same time (may include multiple segments/channels of the same instrument). 
 
 #+begin_src python
-  pars = mymodel.params
-  print('Model table: ', pars.info())
-  pars.show_in_notebook()
+  fts= mymodel.features
+  print('Model table: ', fts.info())
+  fts.show_in_notebook()
 
   # Advanced: do stuff to the underlying astropy.Table if you are
   # feeling cheeky
-  long_lines = pars['kind'] == 'line' & pars['lam_r'] > 15.
-  pars['amp'][long_lines] *= 1.1
+  long_lines = fts['kind'] == 'line' & fts['lam_r'] > 15.
+  fts['amp'][long_lines] *= 1.1
 
-  # Create a model to simultaneous fit with multiple different instruments, use SpectrumCollect as the "grouping"
-  full_spec=SpectrumCollect(...,...)
-
+  # Create a model to simultaneous fit with multiple different instruments
   my_combo_model = pahfit.model((specNS, specMRS), scipack)
 #+end_src
