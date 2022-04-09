@@ -3,7 +3,15 @@ Based on discussions of the April 4th PAHFIT all-hands workshop.
 
 ** Instrument/Science Packs
 
-Separating the concerns of instrumental artifacts and scientific model details is important.  Hence we have proposed separate "instrument" and "science" packs. Internally, information from these two types of packs is combined into a ~pahfit.parameters.Table~ object, which is used both for setting up the models, and inspecting (possibly combined) model results.
+Separating the concerns of instrumental artifacts and scientific model details is important.  Hence we have proposed separate "instrument" and "science" packs. Internally, information from these two types of packs is combined into a ~pahfit.features~ table, which is used both for setting up the models, inspecting model results, or altering details of the fit.
+
+
+*** Some definitions
+
+- Feature(s) :: A feature is one component of the PAHFIT model, such as a single emission line like =[NeII]=, or a single dust feature.
+- Feature Group(s) :: A group of features that are conceptually related.  For example a group of sub-features for a composite dust feature (e.g. =PAH77=).
+- Parameter :: Some value used to define a feature, e.g. ~wavelength~ for a line.
+- Attribute :: Information about a parameter, such as its ~value~ or ~bounds~.
 
 *** Instrument Packs
 
@@ -32,7 +40,7 @@ Each such class inherits from the ~pahfit.instruments.Instruments~ class, and de
 
 *** Science Packs
 
-Science packs contain all the scientific model configuration details for building a PAHFIT model.  These include the list of lines and features  present, and the range of values their underlying parameters take.  PAHFIT will distribute a few carefully vetted science packs, but anticipate users may make small alterations to these, or create their own.  The heart of PAHFIT is its science packs.  To offers a flexible format for defining packs, including grouping and identifying components for easier use, PAHFIT employs a simple YAML heirarchical plain-text format, similar to many configuration file formats.  Note that internally, science packs are converted into a ~pahfit.parameters.Table~ tabular format. 
+Science packs contain all the scientific model configuration details for building a PAHFIT model.  These include the list of features present, and the range of values their underlying parameters take.  PAHFIT will distribute a few carefully vetted science packs, but anticipate users may make small alterations to these, or create their own.  The heart of PAHFIT is its science packs.  To offers a flexible format for defining packs, including grouping and identifying components for easier use, PAHFIT employs a simple YAML heirarchical plain-text format, similar to many configuration file formats.  Note that internally, science packs are converted into a ~pahfit.features~ tabular format. 
 
 **** An outline of the syntax of a PAHFIT's YAML science packs:
 
@@ -65,7 +73,41 @@ Science packs contain all the scientific model configuration details for buildin
 
   + 'attribute's (note plural): A list or named set of a particular attribute for a group (e.g. ~wavelengths~).  If names are not included, they are generated from the group name.  If multiple attribute lists are included in a single group, they must have the same length, and names (if any) are taken from the first named set mentioned.
 
-**** Feature attribute format
+**** Parameters by kind
+
+Note: *Any parameter which is left unspecified in a science pack is allowed to vary, with a default lower bound of 0, and no upper bound (~[0, null]~)*.  This would typically include line and feature power, continuum \tau, and 
+
+The parameters available depend on the feature's ~kind~.  All features have an implicit name (from the key atop the feature).  All features have a ~kind~, taken from a fixed set (see above), which can be inherited from their group.
+  
+- Continua (~starlight~ and ~dust_continuum~) have:
+  
+  + ~temperature~ - BB temperature, in Kelvin degrees
+  + ~tau~ - the emission strength of the continuum component (f_\nu units, normally unspecified)
+    
+- Resolved features (~line~, ~dust_feature~) have:
+  
+  + ~wavelength~ - wavelength, in microns
+  + ~fwhm~ - full-width at half-maximum, in microns
+  + ~power~ - total integrated power or intensity (normally unspecified). Unit depends on units of input spectra (Hz * [unit])
+    
+- Attenuation can have:
+  
+  + ~tau~ (normally unspecified)
+  + ~model~ - a name of the attenuation model to use
+  + ~geometry~ - name, currently ~mixed~ or ~screen~, of the attenuation geometry to use.  If unspecified, ~mixed~ is assumed.
+    
+- Absorption features have:
+  
+  + ~tau~ - (unitless, maximum optical depth at feature center)
+  + ~wavelength~
+  + ~fwhm~
+  + ~geometry~
+      
+A /proposed/ but not yet implemented parameter for dust features:
+  
+  + ~mod_asym~ - modified Drude asymmetry parameter (unitless, /proposed/)
+
+**** Feature parameter format
 
 Feature attributes can be included in one of several related formats, here illustrated with the "wavelength" parameter:
 
@@ -104,95 +146,56 @@ Feature attributes can be included in one of several related formats, here illus
                    wavelength: 1.44444
      #+end_src
 
-     The latter is the only means of setting /all/ attributes for a parameter. 
+     The latter is the only means of setting /all/ attributes for a parameter.  See below for more information on available parameter attributes.
 
-**** Attributes by kind
+**** Parameter attributes
 
-Note: Any attribute which is left unspecified in a science pack is allowed to vary, with a default lower bound of 0, and no upper bound (~[0, null]~).  This typically includes line/feature power, continuum \tau, and 
-
-Attributes available depend on the feature's ~kind~.  All features have an implicit name (from the key atop the feature).  All features have a ~kind~, taken from a fixed set (see above), which can be inherited from their group.
-  
-- Continua (~starlight~ and ~dust_continuum~) have:
-  
-  + ~temperature~ - BB temperature, in Kelvin degrees
-  + ~tau~ - the emission strength of the continuum component (f_\nu units, normally unspecified)
-    
-- Resolved features (~line~, ~dust_feature~) have:
-  
-  + ~wavelength~ - wavelength, in microns
-  + ~fwhm~ - full-width at half-maximum, in microns
-  + ~power~ - total integrated power or intensity (normally unspecified, by default non-negative bounds). Unit depends on units of input spectra (Hz * [unit])
-    
-- Dust features also have:
-  
-  + ~mod_asym~ - modified Drude asymmetry parameter (unitless, /proposed/)
-    
-- Attenuation can have:
-  
-  + ~tau~ (normally unspecified, by default non-negative)
-  + ~model~ - a name of the attenuation model to use
-  + ~geometry~ - name, currently ~mixed~ or ~screen~, of the attenuation geometry to use.  If unspecified, ~mixed~ is assumed.
-    
-- Absorption features have:
-  
-  + ~tau~ - (unitless, maximum optical depth at feature center)
-  + ~wavelength~
-  + ~fwhm~
-  + ~geometry~
-      
-Each feature attribute can be set to a value directly, or have the following associated information:
+Each feature parameter can be set to a value directly, or have the following associated information:
 
 - ~value~ - the (single) value of the parameter.
-  
 - ~bounds~:
-  
   + a list of bounds ~[low, high]~
-    
   + each of ~low~ or ~high~ can be:
-    
     * a number
     * ~null~ for no bound
     * A percentage, interpreted as a percent offset from value.  E.g. ~[-10%, 10%]~ for 10% range on either side of ~value~, or ~[-5%, 0%]~ for a lower bound up to the value.  As a convenience, if the either bound is a percentage, a plain ~0~ in the other bound will be interpreted as a hard stop at the value itself, i.e. the ~[-5%, 0]~ is equivalent to the above.
-
   + By default there are no bounds, i.e. the parameter is fixed at its given value.
-
   + Including the bounds ~[null, null]~ means the parameter will /freely/ vary.
+  + ~bounds~ can also be set at a /group/ level for groups specifying only a /single/ parameter, to set the common bounds for that parameter for all features in the group.
 
-  + ~bounds~ can also be set at a /group/ level for groups specifying only a /single/ attribute, to set the common bounds for that attribute for all features in the group.
+Proposed, but as yet unimplemented parameter attribute information:
 
-- ~tied~ - (/proposed, unimplemented/)  
-
-
-
+- ~tied~ - (/proposed, unimplemented/)  Another name of a parameter to which this parameter is tied.
+- ~ratio~ - (/proposed, unimplemented/) If ~tied~ is set, the ratio (single value, fixed) or ratio bounds (two element array, varying; see ~bounds~) of this parameter's value to the tied parameters's value.  Use this to tie two lines or features together with a fixed or modestly varying ratio, typically of power or wavelength.  
 **** Example science pack
 
-An example of the format, with several groups, and all parameter kinds:
+An example of the science pack format, with several groups, and all parameter kinds:
    
 #+begin_src yaml
-  # Starlight continuum [attributes: tau, temperature]
+  # Starlight continuum [parameters: tau, temperature]
   starlight:  # Blackbody
       kind: starlight_continuum
       temperature: 5000
 
-  # Dust continuum [attributes: tau, temperature]
+  # Dust continuum [parameters: tau, temperature]
   dust_cont: # Modified Blackbodies
       kind: dust_continuum
-      # shorthand for a group of dust_continuum features.  Naming is automatic.
+      # shorthand for a group of unnamed dust_continuum features.  Naming is automatic.
       temperatures: [300, 200, 135, 90, 65, 50, 40, 35]
 
-  # Unresolved Lines [attributes: wavelength, power]
+  # Unresolved Lines [parameters: wavelength, power]
   H2:  # simple line group, with common bounds for all lines
       kind: line # Gaussians
       bounds: [-0.1%, 0%] # bounds can be set for the entire group, here leftward only
-      # Shorthand for a group of fixed lines.  Names specified.
+      # Shorthand for a group of named lines.  
       wavelengths: 
           H2_S(7): 5.5115 
           H2_S(6): 6.1088
 
-  # Another group of unresolved lines
+  # An explicit group of unresolved lines
   ionic_lines: 
       kind: line 
-      # Full form of lines [attributes: wavelength, power]
+      # Full form of lines [parameters: wavelength, power]
       features:
           NeII:
               wavelength:
@@ -204,7 +207,7 @@ An example of the format, with several groups, and all parameter kinds:
                   tied: NeIII        # experimental/unimplemented
                   ratio: [3, 5]
 
-  # Dust features [attributes: wavelength, power, fwhm, mod_asym]
+  # A group of dust (sub-)features [parameters: wavelength, power, fwhm, mod_asym]
   PAH77:
       kind: dust_feature # Drude profiles
       features:
@@ -221,12 +224,12 @@ An example of the format, with several groups, and all parameter kinds:
                   bounds: [-5%, 15%]
               mod_asym: 0.25 # indicates a modified/enhanced-asymmetry Drude profile.
 
-  # Attenuation [attributes: tau, extinction_model]
+  # Attenuation [parameters: tau, extinction_model]
   silicate:
       kind: attenuation
       extinction_model: kvt
 
-  # Absorption [attributes: tau, wavelength, fwhm
+  # Absorption [parameters: tau, wavelength, fwhm
   absorption_features:
       kind: absorption
       features:
@@ -272,7 +275,7 @@ An example of creating a simple random ~Spectrum1D~ with tagged instrument:
 A model is created by combining one or more instrument packs and a science pack.  The instrument pack(s) are inferred directly from the input data: a ~Spectrum1D~ (or list of Spectrum1Ds), whose ~metadata~ knows what instrument/mode the spectrum pertains to.
 
 #+begin_src python
-  # Pick desired sci-pack. Creates an underlying params pahfit.parameters.table
+  # Pick desired sci-pack. Creates an underlying params pahfit.features table.
   scipack  = 'extended_exgal.yaml'
 
   # Create a model, from the instrument-tagged spectra and science packs.
@@ -298,16 +301,16 @@ Can provide updated model results during the fit.
 
 *** Inspecting/altering parameter information
 
-As noted above, creating a ~PAHFITModel~ internally creates an ~astropy.parameters.Table~ object, a lightly extended ~astropy.Table~.  After any fit, it also includes the model-estimated covariance information (if any), and can combine arbitrary combinations of features (with uncertainties, of the covariance is available). Since it is also an ~astropy.Table~, all the ~group_by~ etc. functionality of that class can be employed. It also offers its own simple convenience selection functionality for ~group~ and ~kind~.
+As noted above, creating a ~PAHFITModel~ internally creates an ~astropy.features~ object, which extends ~astropy.Table~.  After any fit, it also includes the model-estimated covariance information (if any), and can combine arbitrary combinations of features (with uncertainties, of the covariance is available). Since it is also an ~astropy.Table~, all the ~group_by~ etc. functionality of that class can be employed. It also offers its own simple convenience selection functionality for ~group~ and ~kind~.
 
 #+begin_src python
-  # Get parameter Table
-  pm = om.params # all parameters, incuding name, kind, group, and other details
-  om.get_params('NeIII') # By name (same as pm[pm['name'] == 'NeIII'])
-  om.get_params(group='H2') # same as pm[pm['group'] == H2']
+  # Get feature Table
+  fts = om.features # all features as a table
+  om.get_features('NeIII') # By name (same as fts[fts['name'] == 'NeIII'])
+  om.get_features(group='H2') # same as fts[fts['group'] == H2']
 
-  pah77 = om.get_params(group='PAH77').power # integrated intensity and estimated uncertainty, from covariance
-  total_lines = om.get_params(kind='line').power 
+  pah77 = om.get_features(group='PAH77').power # integrated intensity and estimated uncertainty, from covariance
+  total_lines = om.get_features(kind='line').power 
 #+end_src
 
 *** Plotting models
@@ -342,7 +345,7 @@ Models can be saved in any format ~astropy.Table~ supports, though the covarianc
 
 *** Inspecting model results
 
-Separating out components of of the model spectrum is easy.  This can be done at /any time/, before or after the model has initial starting parameters estimated, or is fit to data.
+Separating out components of the model spectrum is easy.  This can be done at /any time/, before or after the model has initial starting feature parameters estimated, or is fit to data.
 
 Note that all returned model spectra are /masked arrays/, over relevant /parameter bounds/ only.  These model results could be ~Spectrum1D~ objects (or a lightly overloaded version that uses microns for the wavelength by default!).
 
