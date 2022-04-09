@@ -1,4 +1,4 @@
-* Towards an updated PAHFIT Model/Interface
+* Towards an updated PAHFIT Model/Interface (JDS)
 Based on discussions of the April 4th PAHFIT all-hands workshop. 
 
 ** Instrument/Science Packs
@@ -34,7 +34,7 @@ pahfit.instruments.jwst.miri.lrs
 
 Each such class inherits from the ~pahfit.instruments.Instruments~ class, and defines two simple methods:
 
-- ~fwhm(wavelength)~ returns a tuple of the full-width-half maximum of an unresolved line at that rest wavelength, and the width uncertainty (~fwhm~, fwhm_unc).  fwhm_unc is ideally ~None~.
+- ~fwhm(wavelength)~ returns a tuple of the full-width-half maximum of an unresolved line at that rest wavelength, and the width uncertainty (~fwhm~, ~fwhm_unc~).  ~fwhm_unc~ is ideally ~None~.
 - ~wavelength_range~ returns a (~wave_low~, ~wave_high~) range of validity, which may not encompass the entire spectral range on the array (trimming the bad ends).
 - All wavelengths are in microns.
 
@@ -67,7 +67,7 @@ Science packs contain all the scientific model configuration details for buildin
 
 - In addition, groups can have the following keys:
   
-  + ~kind~: When set on a group, ~kind~ is inherited by all features in the group.
+  + ~kind~: When set on a group, ~kind~ is inherited by all features in the group.  Every group or feature has a ~kind~. 
     
   + ~features~: A named /set/ of features in a group, each with their own attributes.
 
@@ -77,7 +77,7 @@ Science packs contain all the scientific model configuration details for buildin
 
 Note: *Any parameter which is left unspecified in a science pack is allowed to vary, with a default lower bound of 0, and no upper bound (~[0, null]~)*.  This would typically include line and feature power, continuum \tau, and 
 
-The parameters available depend on the feature's ~kind~.  All features have an implicit name (from the key atop the feature).  All features have a ~kind~, taken from a fixed set (see above), which can be inherited from their group.
+The parameters available depend on the feature or group's ~kind~.  All features have an implicit name (from the key atop the feature).  All features have a ~kind~, taken from a fixed set (see above), or inherited from their group.
   
 - Continua (~starlight~ and ~dust_continuum~) have:
   
@@ -117,23 +117,31 @@ Feature attributes can be included in one of several related formats, here illus
        wavelength: 9.7
      #+end_src
 
-  2. A list of simple fixed values, in a group (note plural ~wavelengths~):
+  2. A list of simple fixed values, in a group:
      
      #+begin_src yaml
        cool_group:
-           wavelengths: [9.7, 10.2, 15.8]
+           wavelength: [9.7, 10.2, 15.8]
      #+end_src
        
-  3. A /named/ set of values, inside a group (note plural):
+  3. With group-wide single parameter ~bounds~:
+
+     #+begin_src yaml
+       cool_group:
+           bounds: [0, 1%]
+           wavelength: [9.7, 10.2, 15.8]
+     #+end_src
+
+  4. A /named/ set of values, inside a group (note plural):
      
      #+begin_src yaml
        cool_group:
-           wavelengths:
+           wavelength:
                line1: 9.7
                other_line: 10.2
      #+end_src
      
-  4. With explicit parameter attributes:
+  5. With explicit parameter attributes:
      
      #+begin_src yaml
        explicit_group:
@@ -150,9 +158,9 @@ Feature attributes can be included in one of several related formats, here illus
 
 **** Parameter attributes
 
-Each feature parameter can be set to a value directly, or have the following associated information:
+Each feature parameter can be set to a numerical value directly, or have the following associated attributes specified:
 
-- ~value~ - the (single) value of the parameter.
+- ~value~ - the (single) numerical value of the parameter.
 - ~bounds~:
   + a list of bounds ~[low, high]~
   + each of ~low~ or ~high~ can be:
@@ -161,7 +169,7 @@ Each feature parameter can be set to a value directly, or have the following ass
     * A percentage, interpreted as a percent offset from value.  E.g. ~[-10%, 10%]~ for 10% range on either side of ~value~, or ~[-5%, 0%]~ for a lower bound up to the value.  As a convenience, if the either bound is a percentage, a plain ~0~ in the other bound will be interpreted as a hard stop at the value itself, i.e. the ~[-5%, 0]~ is equivalent to the above.
   + By default there are no bounds, i.e. the parameter is fixed at its given value.
   + Including the bounds ~[null, null]~ means the parameter will /freely/ vary.
-  + ~bounds~ can also be set at a /group/ level for groups specifying only a /single/ parameter, to set the common bounds for that parameter for all features in the group.
+  + As a special case, ~bounds~ can also be set at a /group/ level for groups specifying only a /single/ parameter, to set the common bounds for that parameter for all features in the group.
 
 Proposed, but as yet unimplemented parameter attribute information:
 
@@ -170,7 +178,7 @@ Proposed, but as yet unimplemented parameter attribute information:
 **** Example science pack
 
 An example of the science pack format, with several groups, and all parameter kinds:
-   
+
 #+begin_src yaml
   # Starlight continuum [parameters: tau, temperature]
   starlight:  # Blackbody
@@ -181,14 +189,14 @@ An example of the science pack format, with several groups, and all parameter ki
   dust_cont: # Modified Blackbodies
       kind: dust_continuum
       # shorthand for a group of unnamed dust_continuum features.  Naming is automatic.
-      temperatures: [300, 200, 135, 90, 65, 50, 40, 35]
+      temperature: [300, 200, 135, 90, 65, 50, 40, 35]
 
   # Unresolved Lines [parameters: wavelength, power]
   H2:  # simple line group, with common bounds for all lines
       kind: line # Gaussians
       bounds: [-0.1%, 0%] # bounds can be set for the entire group, here leftward only
       # Shorthand for a group of named lines.  
-      wavelengths: 
+      wavelength: 
           H2_S(7): 5.5115 
           H2_S(6): 6.1088
 
