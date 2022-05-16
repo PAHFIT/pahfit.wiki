@@ -1,6 +1,6 @@
 * Towards an updated PAHFIT Model/Interface
 Based on discussions of the April 4th PAHFIT all-hands workshop. 
-Updated May, 2022
+Updated May, 2020
 
 ** Instrument/Science Packs
 
@@ -70,9 +70,9 @@ Science packs contain all the scientific model configuration details for buildin
   
   + ~kind~: When set on a group, ~kind~ is inherited by all features in the group.  Every group or feature has a ~kind~. 
     
-  + ~features~: A named /set/ of features in a group, each with their own attributes.
+  + ~features~: A named dictionary of features in a group, each with their own attributes.
 
-  + 'attribute's (note plural): A list or named set of a particular attribute for a group (e.g. ~wavelengths~).  If names are not included, they are generated from the group name.  If multiple attribute lists are included in a single group, they must have the same length, and their names (if any) are taken from the first named set which appears..
+  + attribute: A list or feature-named dictionary of a particular attribute for a group (e.g. ~wavelength~).  If names are not included, they are generated from the group name.  If multiple attribute lists are included in a single group, they must all have the same length, and the feature names (if any) are taken from the first named set which appears..
 
 **** Parameters by kind
 
