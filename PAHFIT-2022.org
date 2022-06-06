@@ -1,6 +1,7 @@
 * Towards an updated PAHFIT Model/Interface
+
 Based on discussions of the April 4th PAHFIT all-hands workshop. 
-Updated May, 2020
+Updated June, 2022
 
 ** Instrument/Science Packs
 
@@ -19,26 +20,23 @@ Separating the concerns of instrumental artifacts and scientific model details i
 The primary information an instrument pack can convey to the model is:
 
 - The wavelength range of validity of a given spectral segment/channel/order.
-- The Gaussian full-width of the line spread function at any valid wavelength, and its uncertainty (if any). 
+- The Gaussian full-width of the line spread function at any valid rest wavelength, and its uncertainty (if any). 
 
-Other instrumental details could be implemented, which are "uninteresting" scientifically.  Since instrument packs are "fixed", and implicitly determine which instruments PAHFIT supports, and since different instruments may have different degrees of complexity in their underlying calculations of line widths, a simple class structure for each fully distinct instrument or configuration will suffice.  Example:
+Other instrumental details could be implemented, which are "uninteresting" scientifically.  Since instrument packs are "fixed", and implicitly determine which instruments PAHFIT supports, and since different instruments may have different degrees of complexity in their underlying calculations of line widths, a simple table with a row for each fully distinct instrument or instrument configuration will suffice.  Example:
 
 #+begin_example
-pahfit.instruments.spitzer.irs.sl1
-pahfit.instruments.spitzer.irs.lh
-pahfit.instruments.akari.irc.nirgrism
-pahfit.instruments.iso.sws
-pahfit.instruments.jwst.nirspec.R2700
-pahfit.instruments.jwst.miri.mrs.ch1
-pahfit.instruments.jwst.miri.lrs
+spitzer.irs.sl1
+spitzer.irs.lh
+akari.irc.nirgrism
+iso.sws
+jwst.nirspec.R2700
+jwst.miri.mrs.ch1
+jwst.miri.lrs
 #+end_example
 
-Each such class inherits from the ~pahfit.instruments.Instruments~ class, and defines two simple methods:
+Each row defines a polynomial expression for calculating FWHM at any applicable (rest) wavelength, and the wavelength cutoffs in microns.  
 
-- ~fwhm(wavelength)~ returns a tuple of the full-width-half maximum of an unresolved line at that rest wavelength, and the width uncertainty (~fwhm~, ~fwhm_unc~).  ~fwhm_unc~ is ideally ~None~.
-- ~wavelength_range~ returns a (~wave_low~, ~wave_high~) range of validity, which may not encompass the entire spectral range on the array (trimming the bad ends).
-- All wavelengths are in microns.
-
+Note that since the instrument pack is applied only once redshift is known, it is applied just before fitting. 
 *** Science Packs
 
 Science packs contain all the scientific model configuration details for building a PAHFIT model.  These include the list of features present, and the range of values their underlying parameters take.  PAHFIT will distribute a few carefully vetted science packs, but anticipate users may make small alterations to these, or create their own.  The heart of PAHFIT is its science packs.  To offers a flexible format for defining packs, including grouping and identifying components for easier use, PAHFIT employs a simple YAML heirarchical plain-text format, similar to many configuration file formats.  Note that internally, science packs are converted into a ~pahfit.features~ tabular format. 
@@ -159,26 +157,36 @@ Feature attributes can be included in one of several related formats, either ind
 
 **** Parameter attributes
 
-Each feature parameter can be set to a numerical value directly, or have the following associated attributes specified:
+Each feature parameter can be set to a numerical value directly, or have the following associated attributes specified in a dictionary:
 
 - ~value~ - the (single) numerical value of the parameter.
 - ~bounds~:
   + a 2-element list of bounds: ~[low, high]~
   + each of ~low~ or ~high~ can be:
-    * a number
-    * ~null~ for no bound
-    * An offset value, created by appending an ~#~ to the value.  E.g. ~[-0.1#, 0.1#]~ specifies a fixed offset of plus or minus ~0.1~.
-    * A percentage, interpreted as a percent offset from value.  E.g. ~[-10%, 10%]~ for 10% range on either side of ~value~, or ~[-5%, 0%]~ for a lower bound up to the value itself.  
-  + By default there are no bounds, i.e. the parameter is fixed at its given value.
-  + Including the bounds ~[null, null]~ means the parameter will /freely/ vary (as is the default).
+    * a number, representing an absolute bound (including infinite, using ~.inf~ or ~-.inf~).
+    * ~null~ for no bound (same as positive/negative infinity).
+    * A /relative/ offset, created by appending an ~#~.  E.g. ~[-0.1#, 0.1#]~ specifies a fixed offset of plus or minus ~0.1~ relative to the value.
+    * A /percentage/ offset, created by appending ~%~.  E.g. ~[-10%, 10%]~ for 10% range on either side of ~value~, or ~[-5%, 0%]~ for a lower bound up to the value itself.  
+  + By default, if bounds are not included, the parameter is /fixed/ at its given value.
+  + Parameters which are entirely unspecified and missing from a feature have non-negative bounds implicitly set to ~[0, infinity]~, /except/ for the parameter ~fwhm~, which is held fixed by default if not included. 
+  + Note that any /unmentioned/ parameter in the model implicitly has the semi-open bounds ~[0.0, null]~ assigned.
   + As a special case, ~bounds~ can also be set at the /group/ level.
     * For groups specifying only a /single/ parameter, ~bounds~ can be a simple 2-element array as above.  This sets the common bounds for that parameter for all features in the group.
-    * For groups specifying multiple parameters, ~bounds~ can be a /dictionary/ over ~parameter~: ~bounds~.  Any parameter which is not included has no bounds.  
+    * For groups specifying multiple parameters, ~bounds~ can be a /dictionary/ over ~parameter~: ~bounds~.  Any parameter which is not included in the dictionary has no bounds.
 
 Proposed, but as yet unimplemented parameter attribute information:
 
-- ~tied~ - (/proposed, unimplemented/)  Another name of a parameter to which this parameter is tied.
-- ~ratio~ - (/proposed, unimplemented/) If ~tied~ is set, the ratio (single value, fixed) or ratio bounds (two element array, varying; see ~bounds~) of this parameter's value to the tied parameters's value.  Use this to tie two lines or features together with a fixed or modestly varying ratio, typically of power or wavelength.  
+- ~tied~ - (/proposed, unimplemented/)  The name of another /feature/ of the same kind to which this parameter is tied.  
+- ~ratio~ - (/proposed, unimplemented/) If ~tied~ is set, the ratio (single value, fixed) or ratio bounds (two element array, varying; see ~bounds~) of this parameter's value to the matching tied parameters's value.  Use this to tie two lines or features together with a fixed or varying ratio, typically of power or wavelength.  Note this introduces a new psuedo-parameter (either fixed or bounded-independent).  An omitted ratio implies 1.0. 
+
+Additional proposed group-level sum-tie:
+
+- ~tied~ - (/proposed/, /unimplemeted/) The name of another /group/ to tie this group's parameters to, in sum.
+- ~tied_attribute~: the name of the attribute to tie between groups (e.g., and most likely, ~power~).
+- ~ratio~: as above, except pertaining to the /sum/ of attribute values between this group and the target ~tied~ group.
+
+Note that, having set a group-level tie, the ~tied_attribute~ attributes in the tied group, as well as any /bounds/ on those attributes will be converted to /fractional values/ f_i, such that sum(f_i)=1.
+
 
 **** Example science pack
 
@@ -242,7 +250,7 @@ An example of the science pack format, with several groups, and all parameter ki
       kind: attenuation
       extinction_model: kvt
 
-  # Absorption [parameters: tau, wavelength, fwhm
+  # Absorption [parameters: tau, wavelength, fwhm, geometry]
   absorption_features:
       kind: absorption
       features:
@@ -278,26 +286,26 @@ An example of creating a simple random ~Spectrum1D~ with tagged instrument:
   flux_unc = StdDevUncertainty(flux/(5+10*np.random.rand(100)))
   wav = np.linspace(5,28,N)*u.micron
   spec = Spectrum1D(spectral_axis=wav, flux=flux, uncertainty=flux_unc,
-                    redshift = redshift, meta={"instrument": "jwst.miri.MRS.segment1"))
-  spec = Spectrum1D(spectral_axis=wav, flux=flux, uncertainty=flux_unc,
-                    redshift = redshift, meta={"instrument": "jwst.miri.MRS.segment1"))
+                    meta={"instrument": "jwst.miri.MRS.segment1A"))
+  spec2 = Spectrum1D(spectral_axis=wav2, flux=flux2, uncertainty=flux_unc2,
+                     meta={"instrument": "jwst.miri.MRS.segment1B"))
 #+end_src
 
-N.B. "redshift" may not work as anticipated here. 
+Spectrum1D redshifts are ignored. 
 
 *** Building a model:
 
-A model is created by combining one or more instrument packs and a science pack.  The instrument pack(s) are inferred directly from the input data: a ~Spectrum1D~ (or list of Spectrum1Ds), whose ~metadata~ knows what instrument/mode the spectrum pertains to.
+A model is created by combining one or more instrument packs and a science pack.  The instrument pack(s) are inferred directly from the input data at the time of the fit.  Input data  a ~Spectrum1D~ (or list of Spectrum1Ds), whose ~metadata~ knows what instrument/mode the spectrum pertains to.
 
 #+begin_src python
   # Pick desired sci-pack. Creates an underlying params pahfit.features table.
   scipack  = 'extended_exgal.yaml'
 
   # Create a model, from the instrument-tagged spectra and science packs.
-  mymodel  = pahfit.model(spec, scipack, instruments=(pahfit.instruments.jwst.mrs.ch4)
+  # Optionally pass instruments (if not tagged), and a redshift if needed.
+  mymodel  = pahfit.model(spec, scipack, [redshift= , instruments=('jwst.mrs.ch4')])
 #+end_src
 
-Note: a given scipack should 
 
 *** Estimating parameter starting guess 
 
