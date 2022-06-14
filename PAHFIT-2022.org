@@ -69,11 +69,9 @@ Science packs contain all the scientific model configuration details for buildin
     
   * ~features~: A named dictionary of features in a group, each with their own attributes.
 
-  * attribute: A list or feature-named dictionary of a particular attribute for a group (e.g. ~wavelength~).  If names are not included, they are generated from the group name.  If multiple attribute lists are included in a single group, they must all have the same length, and the feature names (if any) are taken from the first named set which appears..
+  * ~attribute~: A list or feature-named dict of a particular attribute for a group (e.g. ~wavelength~).  If a list, i.e. names are not included, they are generated from the group name.  If multiple attribute lists are included in a single group, they must all have the same length, and the feature names (if any) are taken from the first named set encountered.
 
-**** Parameters by kind
-
-Note: *Any parameter which is left unspecified in a science pack is allowed to vary, with a default lower bound of 0, and no upper bound (~[0, null]~)*.  This would typically include line and feature power, continuum and attenuation \tau, etc. (though these of course can be limited).
+**** Parameters, by kind
 
 The parameters available depend on the feature or group's ~kind~.  All features have an implicit name (from the key atop the feature).  All features have a ~kind~, taken from a fixed set (see above), or inherited from their group.
   
@@ -156,22 +154,21 @@ Feature attributes can be included in one of several related formats, either ind
 
 **** Parameter attributes
 
-Each feature parameter can be set to a numerical value directly, or have the following associated attributes specified in a dictionary:
+Each feature parameter can be set to a numerical value directly (e.g. ~wavelenght: 2.1212~), or have the following associated attributes specified in a dictionary:
 
 - ~value~ - the (single) numerical value of the parameter.
 - ~bounds~:
   + a 2-element list of bounds: ~[low, high]~
   + each of ~low~ or ~high~ can be:
-    * a number, representing an absolute bound (including infinite, using ~.inf~ or ~-.inf~).
-    * ~null~ for no bound (same as positive/negative infinity).
+    * a number, representing an absolute bound (including infinite, using YAML-specific ~.inf~ or ~-.inf~).
+    * ~null~ for no bound (same as positive/negative infinity for high/low bounds).
     * A /relative/ offset, created by appending an ~#~.  E.g. ~[-0.1#, 0.1#]~ specifies a fixed offset of plus or minus ~0.1~ relative to the value.
     * A /percentage/ offset, created by appending ~%~.  E.g. ~[-10%, 10%]~ for 10% range on either side of ~value~, or ~[-5%, 0%]~ for a lower bound up to the value itself.  
   + By default, if bounds are not included, the parameter is /fixed/ at its given value.
-  + Parameters which are entirely unspecified and missing from a feature have non-negative bounds implicitly set to ~[0, infinity]~, /except/ for the parameter ~fwhm~, which is held fixed by default if not included. 
-  + Note that any /unmentioned/ parameter in the model implicitly has the semi-open bounds ~[0.0, null]~ assigned.
+  + Note that any /unmentioned/ parameter in a given feature (except ~fwhm~, see below) implicitly has semi-open bounds ~[0.0, .inf]~ assigned.
   + As a special case, ~bounds~ can also be set at the /group/ level.
     * As a convenience, for groups specifying only a /single/ parameter, ~bounds~ can be a simple 2-element array as above.  This sets the common bounds for that single parameter for all features in the group (typically using ~%~ or ~#~ relative offsets).
-    * For groups specifying multiple parameters, ~bounds~ can be a map of one or more ~parameter~: ~bounds~ (e.g. ~wavelength: [-1%,1%]~).  Any parameter which is not included in the map has no bounds set.
+    * For groups specifying multiple parameters, ~bounds~ can also optionally be a dict of one or more ~parameter~: ~bounds~ (e.g. ~wavelength: [-1%,1%]~).  Any parameter which is not included in the dict has no bounds set.
 
 Proposed, but as yet unimplemented /parameter/ attribute information:
 
@@ -180,9 +177,13 @@ Proposed, but as yet unimplemented /parameter/ attribute information:
 
 And similarly, for /group/-level band-summed ties:
 
-- ~tied~ - (/proposed/, /unimplemeted/) A map of one or more ~name: {param: parameter, ratio: val_or_bounds}~ specifying another feature or group ~name~ to tie this group's parameter to, via a /sum/.  Typically this would be useful only for amplitudes, like ~power~ or ~tau~.  ~ratio~ is as above, except it pertains to the /sum/ of the associated attribute values between this group and the target ~tied~ group.
+- ~tied~ - (/proposed/, /unimplemeted/) A dict of one or more ~name: {param: parameter, ratio: val_or_bounds}~ specifying another feature or group ~name~ to tie this group's parameter to, via a /sum/.  Typically this would be useful only for amplitudes, like ~power~ or ~tau~.  ~ratio~ is as above, except it pertains to the /sum/ of the associated attribute values between this group and the target ~tied~ group.
 
 For more information on tied parameter calculation, see [[id:DCB5B140-0B90-49B1-8C5F-26FA14FDD8E5][Tied constraints]].
+
+**** Default values
+
+Any parameter /except/ ~fwhm~ which necessary for a model, but left entirely *unspecified* in some feature (e.g ~power~ for a ~line~) is allowed to vary, with a default lower bound of 0, and no upper bound (~[0, null]~).  This would typically include line and feature power, continuum and attenuation \tau, etc. (though these of course can be limited).  Because it will be overridden by the instrument pack, ~fwhm~ is fixed. 
 
 **** Example science pack
 
