@@ -7,7 +7,6 @@ Updated June, 2022
 
 Separating the concerns of instrumental artifacts and scientific model details is important.  Hence we have proposed separate "instrument" and "science" packs. Internally, information from these two types of packs is combined into a ~pahfit.features~ table, which is used both for setting up the models, inspecting model results, or altering details of the fit.
 
-
 *** Some definitions
 
 - Feature(s) :: A feature is one component of the PAHFIT model, such as a single emission line like =[NeII]=, or a single dust feature.
@@ -49,7 +48,7 @@ Science packs contain all the scientific model configuration details for buildin
   
 - Each feature or group can have several other associated keys:
   
-  + ~kind~ (required): The kind of a feature. Current kinds, with description and the feature's underlying model type:
+  * ~kind~ (required): The kind of a feature. Current kinds, with description and the feature's underlying model type:
 
     |---------------------+--------------------------------------------+---------------------------|
     | kind                | Description                                | Underlying Model          |
@@ -62,15 +61,15 @@ Science packs contain all the scientific model configuration details for buildin
     | ~absorption~          | individual absorption bands, such as H20   | Drude                     |
     |---------------------+--------------------------------------------+---------------------------|
 
-  + Other attributes, specific to each feature kind (see below).
+  * Other attributes, specific to each feature kind (see below).
 
 - In addition, groups can have the following keys:
   
-  + ~kind~: When set on a group, ~kind~ is inherited by all features in the group.  Every group or feature has a ~kind~. 
+  * ~kind~: When set on a group, ~kind~ is inherited by all features in the group.  Every group or feature has a ~kind~. 
     
-  + ~features~: A named dictionary of features in a group, each with their own attributes.
+  * ~features~: A named dictionary of features in a group, each with their own attributes.
 
-  + attribute: A list or feature-named dictionary of a particular attribute for a group (e.g. ~wavelength~).  If names are not included, they are generated from the group name.  If multiple attribute lists are included in a single group, they must all have the same length, and the feature names (if any) are taken from the first named set which appears..
+  * attribute: A list or feature-named dictionary of a particular attribute for a group (e.g. ~wavelength~).  If names are not included, they are generated from the group name.  If multiple attribute lists are included in a single group, they must all have the same length, and the feature names (if any) are taken from the first named set which appears..
 
 **** Parameters by kind
 
@@ -171,22 +170,19 @@ Each feature parameter can be set to a numerical value directly, or have the fol
   + Parameters which are entirely unspecified and missing from a feature have non-negative bounds implicitly set to ~[0, infinity]~, /except/ for the parameter ~fwhm~, which is held fixed by default if not included. 
   + Note that any /unmentioned/ parameter in the model implicitly has the semi-open bounds ~[0.0, null]~ assigned.
   + As a special case, ~bounds~ can also be set at the /group/ level.
-    * For groups specifying only a /single/ parameter, ~bounds~ can be a simple 2-element array as above.  This sets the common bounds for that parameter for all features in the group.
-    * For groups specifying multiple parameters, ~bounds~ can be a /dictionary/ over ~parameter~: ~bounds~.  Any parameter which is not included in the dictionary has no bounds.
+    * As a convenience, for groups specifying only a /single/ parameter, ~bounds~ can be a simple 2-element array as above.  This sets the common bounds for that single parameter for all features in the group (typically using ~%~ or ~#~ relative offsets).
+    * For groups specifying multiple parameters, ~bounds~ can be a map of one or more ~parameter~: ~bounds~ (e.g. ~wavelength: [-1%,1%]~).  Any parameter which is not included in the map has no bounds set.
 
-Proposed, but as yet unimplemented parameter attribute information:
+Proposed, but as yet unimplemented /parameter/ attribute information:
 
-- ~tied~ - (/proposed, unimplemented/)  The name of another /feature/ of the same kind to which this parameter is tied.  
-- ~ratio~ - (/proposed, unimplemented/) If ~tied~ is set, the ratio (single value, fixed) or ratio bounds (two element array, varying; see ~bounds~) of this parameter's value to the matching tied parameters's value.  Use this to tie two lines or features together with a fixed or varying ratio, typically of power or wavelength.  Note this introduces a new psuedo-parameter (either fixed or bounded-independent).  An omitted ratio implies 1.0. 
+- ~tied~ - (/proposed, unimplemented/)  The name of another /feature/ or /group/ of the same ~kind~ to which this parameter is /tied/.
+- ~ratio~ - (/proposed, unimplemented/) If ~tied~ is set, the ratio (single value, fixed) or ratio bounds (two element array, varying; see ~bounds~) of this parameter's value(s), as the numerator, to the matching tied parameter value(s).  Use this to tie two lines or features together with a fixed or varying ratio, typically of power or wavelength.  Note this introduces a new psuedo-parameter (either fixed or bounded-independent).  An omitted ratio implies a "trivial" tie with ratio 1.0.
 
-Additional proposed group-level sum-tie:
+And similarly, for /group/-level band-summed ties:
 
-- ~tied~ - (/proposed/, /unimplemeted/) The name of another /group/ to tie this group's parameters to, in sum.
-- ~tied_attribute~: the name of the attribute to tie between groups (e.g., and most likely, ~power~).
-- ~ratio~: as above, except pertaining to the /sum/ of attribute values between this group and the target ~tied~ group.
+- ~tied~ - (/proposed/, /unimplemeted/) A map of one or more ~name: {param: parameter, ratio: val_or_bounds}~ specifying another feature or group ~name~ to tie this group's parameter to, via a /sum/.  Typically this would be useful only for amplitudes, like ~power~ or ~tau~.  ~ratio~ is as above, except it pertains to the /sum/ of the associated attribute values between this group and the target ~tied~ group.
 
-Note that, having set a group-level tie, the ~tied_attribute~ attributes in the tied group, as well as any /bounds/ on those attributes will be converted to /fractional values/ f_i, such that sum(f_i)=1.
-
+For more information on tied parameter calculation, see [[id:DCB5B140-0B90-49B1-8C5F-26FA14FDD8E5][Tied constraints]].
 
 **** Example science pack
 
@@ -226,7 +222,7 @@ An example of the science pack format, with several groups, and all parameter ki
               wavelength: 15.555
               power:
                   tied: NeII         # experimental/unimplemented
-                  ratio: [3, 5]
+                  ratio: [3., 5.]
 
   # A group of dust (sub-)features [parameters: wavelength, power, fwhm, mod_asym]
   PAH77:
@@ -243,7 +239,12 @@ An example of the science pack format, with several groups, and all parameter ki
               fwhm:
                   value: 0.416
                   bounds: [-5%, 15%]
-              mod_asym: 0.25 # indicates a modified/enhanced-asymmetry Drude profile.
+              mod_asym: 0.25 # unimplemented: indicates a modified/enhanced-asymmetry Drude profile.
+
+  PAH113:
+      kind: dust_feature
+      tied:
+          PAH77: power
 
   # Attenuation [parameters: tau, extinction_model]
   silicate:
