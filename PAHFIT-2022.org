@@ -46,12 +46,12 @@ Science packs contain all the scientific model configuration details for buildin
   
 - *Elements*: Each group or feature element consists of a ~name~ key, and associated attribute info.  The ~name~ is just a handy means of selecting and working with a feature or a group, and is never interpreted.  All top-level names in a model must be distinct, but otherwise, can be anything. 
   
-- Each feature or group can have several other associated keys:
+- *Keys:* Each feature or group contains a dict, which can have several associated keys:
   
   * ~kind~ (required): The kind of a feature. Current kinds, with description and the feature's underlying model type:
 
     |---------------------+--------------------------------------------+---------------------------|
-    | kind                | Description                                | Underlying Model          |
+    | kind                | Description                                | Default Underlying Model  |
     |---------------------+--------------------------------------------+---------------------------|
     | ~starlight_continuum~ | continuum from starlight emission          | Blackbody                 |
     | ~dust_continuum~      | underlying dust emission continuum         | Modified Blackbody        |
