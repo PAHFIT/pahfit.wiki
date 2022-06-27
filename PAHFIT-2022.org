@@ -80,7 +80,7 @@ The parameters available depend on the feature or group's ~kind~.  All features 
   + ~temperature~ - BB temperature, in Kelvin degrees
   + ~tau~ - the emission strength of the continuum component (f_\nu units, normally unspecified)
     
-- Resolved features (~line~, ~dust_feature~) have:
+- Features (~line~, ~dust_feature~) have:
   
   + ~wavelength~ - wavelength, in microns
   + ~fwhm~ - full-width at half-maximum, in microns
