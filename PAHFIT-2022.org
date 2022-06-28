@@ -1,7 +1,7 @@
 * Towards an updated PAHFIT Model/Interface
 
 Based on discussions of the April 4th PAHFIT all-hands workshop. 
-Updated June 28, 2022
+Updated June, 2022
 
 ** Instrument/Science Packs
 
@@ -110,48 +110,67 @@ A /proposed/ but not yet implemented parameter for dust features:
 
 Feature attributes can be included in one of several related formats, either individually or in a group.  Here feature attributes are illustrated with the "wavelength" parameter:
 
-  1. A simple value (fixed, with bounds allowed):
+  1. A simple value (fixed, without bounds):
      
-     #+begin_src yaml
-       wavelength: 9.7
-     #+end_src
+    #+begin_src yaml
+      wavelength: 9.7
+    #+end_src
 
-  2. A list of simple fixed values, in a group:
+  2. A simple bounded value:
+
+    #+begin_src yaml
+      wavelength:
+          value: 10.2
+          bounds: [-1%, 0.1#]
+    #+end_src
+
+  3. A list of simple fixed values, in a group:
      
-     #+begin_src yaml
-       cool_group:
-           wavelength: [9.7, 10.2, 15.8]
-     #+end_src
+    #+begin_src yaml
+      cool_group:
+          wavelength: [9.7, 10.2, 15.8]
+    #+end_src
        
-  3. With group-wide single parameter ~bounds~:
+  4. With group-wide single parameter ~bounds~:
 
-     #+begin_src yaml
-       cool_group:
-           bounds: [-0.1#, 1%]
-           wavelength: [9.7, 10.2, 15.8]
-     #+end_src
+      #+begin_src yaml
+        cool_group:
+            bounds: [-0.1#, 1%]
+            wavelength: [9.7, 10.2, 15.8]
+      #+end_src
 
-  4. A /named/ set of values, inside a group (note plural):
-     
+  5. A /named/ set of values, inside a group:
+
      #+begin_src yaml
        cool_group:
            wavelength:
-               line1: 9.7
+               cool_line: 9.7
                other_line: 10.2
      #+end_src
      
-  5. With explicit parameter attributes:
-     
-     #+begin_src yaml
-       explicit_group:
-           features:
-               KrVII:
-                   wavelength:
-                       value:  12.813
-                       bounds: [-10%, 1%]
-               PuVII:
-                   wavelength: 1.44444
+  6. Multiple value sets in a group, with /named/ bounds (in case more parameters than ~wavelength~ are specified):
+
+      #+begin_src yaml
+        cool_group:
+            bounds:
+                wavelength: [-5%, 10%]
+            wavelength:
+                cool_line: 9.7
+                other_line: 10.2
      #+end_src
+     
+  7. With explicit parameter attributes in a features array:
+     
+    #+begin_src yaml
+      explicit_group:
+          features:
+              KrVII:
+                  wavelength:
+                      value:  12.813
+                      bounds: [-10%, 1%]
+              PuVII:
+                  wavelength: 1.44444
+    #+end_src
 
      The latter is the only means of setting /all/ attributes for a parameter.  See below for more information on available parameter attributes.
 
