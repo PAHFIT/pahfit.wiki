@@ -1,7 +1,7 @@
 * Towards an updated PAHFIT Model/Interface
 
 Based on discussions of the April 4th PAHFIT all-hands workshop. 
-Updated June, 2022
+Updated June 28, 2022
 
 ** Instrument/Science Packs
 
@@ -35,7 +35,8 @@ jwst.miri.lrs
 
 Each row defines a polynomial expression for calculating FWHM at any applicable (rest) wavelength, and the wavelength cutoffs in microns.  
 
-Note that since the instrument pack is applied only once redshift is known, it is applied just before fitting. 
+Note that since the instrument pack is applied only once redshift is known, it is applied just before fitting.
+
 *** Science Packs
 
 Science packs contain all the scientific model configuration details for building a PAHFIT model.  These include the list of features present, and the range of values their underlying parameters take.  PAHFIT will distribute a few carefully vetted science packs, but anticipate users may make small alterations to these, or create their own.  The heart of PAHFIT is its science packs.  To offers a flexible format for defining packs, including grouping and identifying components for easier use, PAHFIT employs a simple YAML heirarchical plain-text format, similar to many configuration file formats.  Note that internally, science packs are converted into a ~pahfit.features~ tabular format. 
@@ -80,12 +81,14 @@ The parameters available depend on the feature or group's ~kind~.  All features 
   + ~temperature~ - BB temperature, in Kelvin degrees
   + ~tau~ - the emission strength of the continuum component (f_\nu units, normally unspecified)
     
-- Features (~line~, ~dust_feature~) have:
+- Resolved features (~line~, ~dust_feature~) have:
   
   + ~wavelength~ - wavelength, in microns
-  + ~fwhm~ - full-width at half-maximum, in microns
+  + ~fwhm~ - full-width at half-maximum, in microns. 
   + ~power~ - total integrated power or intensity (normally unspecified). Unit depends on units of input spectra (Hz * [unit])
-    
+
+  Note: ~fwhm~ for ~line~ features is a detail of the Instrument Pack, and is not supported as input in the science pack by default, as it can vary by spectral segment or be multi-valued.
+  
 - Attenuation can have:
   
   + ~tau~ (normally unspecified)
@@ -154,36 +157,42 @@ Feature attributes can be included in one of several related formats, either ind
 
 **** Parameter attributes
 
-Each feature parameter can be set to a numerical value directly (e.g. ~wavelenght: 2.1212~), or have the following associated attributes specified in a dictionary:
+Each feature parameter can be set to a numerical value directly (e.g. ~wavelength: 2.1212~), or, if bounds are desired, to a dictionary with associated attributes:
 
 - ~value~ - the (single) numerical value of the parameter.
-- ~bounds~:
-  + a 2-element list of bounds: ~[low, high]~
+- ~bounds~: a 2-element list of bounds: ~[low, high]~.  Some details on ~bounds~:
   + each of ~low~ or ~high~ can be:
     * a number, representing an absolute bound (including infinite, using YAML-specific ~.inf~ or ~-.inf~).
-    * ~null~ for no bound (same as positive/negative infinity for high/low bounds).
+    * ~null~ for /no bound/ (same as positive/negative infinity for high/low bounds).
     * A /relative/ offset, created by appending an ~#~.  E.g. ~[-0.1#, 0.1#]~ specifies a fixed offset of plus or minus ~0.1~ relative to the value.
     * A /percentage/ offset, created by appending ~%~.  E.g. ~[-10%, 10%]~ for 10% range on either side of ~value~, or ~[-5%, 0%]~ for a lower bound up to the value itself.  
   + By default, if bounds are not included, the parameter is /fixed/ at its given value.
-  + Note that any /unmentioned/ parameter in a given feature (except ~fwhm~, see below) implicitly has semi-open bounds ~[0.0, .inf]~ assigned.
-  + As a special case, ~bounds~ can also be set at the /group/ level.
-    * As a convenience, for groups specifying only a /single/ parameter, ~bounds~ can be a simple 2-element array as above.  This sets the common bounds for that single parameter for all features in the group (typically using ~%~ or ~#~ relative offsets).
-    * For groups specifying multiple parameters, ~bounds~ can also optionally be a dict of one or more ~parameter~: ~bounds~ (e.g. ~wavelength: [-1%,1%]~).  Any parameter which is not included in the dict has no bounds set.
+  + Note that any /unmentioned/ parameter in a given feature (except ~fwhm~, see below) implicitly has semi-open bounds ~[0.0, .inf]~ assigned (see [[id:10099A06-0E4D-4801-A321-5BA0B91152A0][Default values]]).
+  + As a special case, ~bounds~ can also be set at the /group/ level:
+    * For groups specifying only a /single/ parameter, ~bounds~ can be a simple 2-element array as above.  This sets the /common/ bounds for that single parameter for all features in the group (typically using ~%~ or ~#~ relative offsets).
+    * For groups specifying multiple parameters, ~bounds~ can also be a dict of one or more ~parameter~: ~bounds~ pairs (e.g. ~wavelength: [-1%,1%]~).  Any parameter which is not included in the dict has no bounds set.
 
 Proposed, but as yet unimplemented /parameter/ attribute information:
 
-- ~tied~ - (/proposed, unimplemented/)  The name of another /feature/ or /group/ of the same ~kind~ to which this parameter is /tied/.
-- ~ratio~ - (/proposed, unimplemented/) If ~tied~ is set, the ratio (single value, fixed) or ratio bounds (two element array, varying; see ~bounds~) of this parameter's value(s), as the numerator, to the matching tied parameter value(s).  Use this to tie two lines or features together with a fixed or varying ratio, typically of power or wavelength.  Note this introduces a new psuedo-parameter (either fixed or bounded-independent).  An omitted ratio implies a "trivial" tie with ratio 1.0.
+- ~tied~ - (/proposed, unimplemented/) The name of another /feature/ or /group/ of the same ~kind~ to which this parameter is /tied/, or a dict of ~{feature: name, ratio: val_or_bounds}~, naming the tied feature, where the ~val_or_bounds~ is specified as either a single value, or as a ~{value: val, bounds: [low, high]}~ dict specifying the ratio of this parameter's value, as the numerator, to the matching tied parameter value. An omitted ~ratio~ implies a "trivial" tie, with ratio 1.0.
 
+  Use this to tie two lines or features together with a fixed or varying ratio, typically of power or wavelength.  Note this introduces a new psuedo-parameter (either fixed or independent, with bounds), and that the target tied feature can also be a group of features. See [[id:DCB5B140-0B90-49B1-8C5F-26FA14FDD8E5][Tied constraints]].
+
+    
 And similarly, for /group/-level band-summed ties:
 
-- ~tied~ - (/proposed/, /unimplemeted/) A dict of one or more ~name: {param: parameter, ratio: val_or_bounds}~ specifying another feature or group ~name~ to tie this group's parameter to, via a /sum/.  Typically this would be useful only for amplitudes, like ~power~ or ~tau~.  ~ratio~ is as above, except it pertains to the /sum/ of the associated attribute values between this group and the target ~tied~ group.
+- ~tied~ - (/proposed/, /unimplemented/) A dict of one or more ~name: {param: parameter, ratio: val_or_bounds}~ specifying another feature or group ~name~ to tie this group's parameter to, via a /sum/.  Typically this would be useful only for amplitudes, like ~power~ or ~tau~.  ~ratio~ is as above, except it pertains to the /sum/ of the associated attribute values between this group and the target ~tied~ group.
 
-For more information on tied parameter calculation, see [[id:DCB5B140-0B90-49B1-8C5F-26FA14FDD8E5][Tied constraints]].
+For more information on tied parameter calculation for both individual features or groups, see [[id:DCB5B140-0B90-49B1-8C5F-26FA14FDD8E5][Tied constraints]].
 
 **** Default values
+:PROPERTIES:
+:ID:       10099A06-0E4D-4801-A321-5BA0B91152A0
+:END:
 
-Any parameter /except/ ~fwhm~ which necessary for a model, but left entirely *unspecified* in some feature (e.g ~power~ for a ~line~) is allowed to vary, with a default lower bound of 0, and no upper bound (~[0, null]~).  This would typically include line and feature power, continuum and attenuation \tau, etc. (though these of course can be limited).  Because it will be overridden by the instrument pack, ~fwhm~ is fixed. 
+Any parameter (/except/ ~fwhm)~ which is required for a model, but left entirely *unspecified* in some feature in the science pack (e.g ~power~ for a ~line~) is by default set to vary with lower bound of 0, and infinite upper bound (~[0, .inf]~).  This would typically include line and feature power, continuum and attenuation \tau, etc. (though these of course /can/ be limited).  As a special exception, because it will be overridden by the instrument pack, ~line~ ~fwhm~ is fixed if unmentioned.
+
+If a parameter value is included without bounds, it is intrepreted as a fixed parameter. 
 
 **** Example science pack
 
@@ -222,12 +231,21 @@ An example of the science pack format, with several groups, and all parameter ki
           NeIII:
               wavelength: 15.555
               power:
-                  tied: NeII         # experimental/unimplemented
-                  ratio: [3., 5.]
-
+                  tied: # experimental/unimplemented
+                      feature: NeII         
+                      ratio:
+                          value: 4.
+                          bounds: [-1.5#, 0.75#]
+  
   # A group of dust (sub-)features [parameters: wavelength, power, fwhm, mod_asym]
   PAH77:
       kind: dust_feature # Drude profiles
+      tied:  # group-level parameter tie for the name parameter
+          PAH113:
+              param: power
+              ratio:
+                  value: 3.
+                  bounds: [2.5,4.5]
       features:
           PAH77a:
               wavelength: 7.42
@@ -244,13 +262,17 @@ An example of the science pack format, with several groups, and all parameter ki
 
   PAH113:
       kind: dust_feature
-      tied:
-          PAH77: power
+      wavelength:
+          value: 11.322
+          bounds: [-2%, 5%]
+      power: 
+          tied: NeII # single parameter tie, implicit ratio of 1.0
 
-  # Attenuation [parameters: tau, extinction_model]
+  # Attenuation [parameters: tau, model]
   silicate:
       kind: attenuation
-      extinction_model: kvt
+      geometry: mixed
+      model: kvt
 
   # Absorption [parameters: tau, wavelength, fwhm, geometry]
   absorption_features:
@@ -269,9 +291,9 @@ Some example usage for preparing and interacting with a model in this UI.
 
 *** Use Spectrum1D for inputs:
 
-PAHFIT can operate on raw ~Spectrum1D~ objects (or iterables of such objects), as long as each is tagged with ~meta~ information identifying the instrument, e.g. ~instrument.jwst.nirspec.R1000~.  Such instrument names key directly into ~pahfit.instruments~, which provide relevant instrument information to include in the model.
+PAHFIT can operate on raw ~Spectrum1D~ objects (or iterables of such objects), as long as each is tagged with ~meta~ information identifying the instrument, e.g. =instrument.jwst.nirspec.R1000=.  Such instrument names key directly into ~pahfit.instruments~, which provide relevant instrument information to include in the model, such as wavelength cutoff and ~fwhm(lambda)~.
 
-Once the joint-fitter is working, a single model can be created and updated with multiple ~Spectrum1D~ objects, from different instruments (see advanced examples, below).
+A single model can be created and updated with multiple ~Spectrum1D~ objects, from different instruments (see advanced examples, below).
 
 An example of creating a simple random ~Spectrum1D~ with tagged instrument:
 
@@ -281,7 +303,7 @@ An example of creating a simple random ~Spectrum1D~ with tagged instrument:
   import astropy.units as u
   import pahfit
 
-  # Get yerself a Spectrum1D object somehow
+  # Get yourself a Spectrum1D object or two..
   N=100
   redshift = 0.05
   flux = np.random.rand(N)*10 * u.mJy
@@ -293,14 +315,16 @@ An example of creating a simple random ~Spectrum1D~ with tagged instrument:
                      meta={"instrument": "jwst.miri.MRS.segment1B"))
 #+end_src
 
-Spectrum1D redshifts are ignored. 
+~Spectrum1D~ redshifts are ignored. 
 
 *** Building a model:
 
-A model is created by combining one or more instrument packs and a science pack.  The instrument pack(s) are inferred directly from the input data at the time of the fit.  Input data  a ~Spectrum1D~ (or list of Spectrum1Ds), whose ~metadata~ knows what instrument/mode the spectrum pertains to.
+A model is created by combining one or more instrument packs and a science pack.  The instrument pack(s) are inferred directly from the input data at the time of the fit.  Note that redshift, which is also input on model creation, is important because a given line's width depends on which instrument segment and observed wavelength it appears at. 
+
+Input data: a ~Spectrum1D~ (or list of ~Spectrum1D~'s), whose ~meta~ dict indicates what instrument/mode the spectrum pertains to.
 
 #+begin_src python
-  # Pick desired sci-pack. Creates an underlying params pahfit.features table.
+  # Pick desired sci-pack. Creates an underlying params pahfit.features.Features table.
   scipack  = 'extended_exgal.yaml'
 
   # Create a model, from the instrument-tagged spectra and science packs.
@@ -311,7 +335,7 @@ A model is created by combining one or more instrument packs and a science pack.
 
 *** Estimating parameter starting guess 
 
-Once a model is created, its starting point can be estimated (guessed).  An advantage of separating this step is it's easy to override, e.g. for cubes (where "borrowing" an average starting position will speed convergence). 
+Once a model is created, its starting point can be estimated (guessed).  An advantage of separating this step from the fit itself is it's easy to override, e.g. for cubes (where "borrowing" an average starting position will speed convergence). 
 
 #+begin_src python
   mymodel.guess(spec)
@@ -320,7 +344,7 @@ Once a model is created, its starting point can be estimated (guessed).  An adva
 
 *** Performing the fit
 
-Can provide updated model results during the fit. 
+Optionally, provide updated model result plotting during the fit.
 
 #+begin_src python
   mymodel.fit(spec, plot_progress=True)
