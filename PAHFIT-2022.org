@@ -1,7 +1,7 @@
 * Towards an updated PAHFIT Model/Interface
 
 Based on discussions of the April 4th PAHFIT all-hands workshop. 
-Updated June, 2022
+Updated June, 28, 2022
 
 ** Instrument/Science Packs
 
@@ -124,31 +124,31 @@ Feature attributes can be included in one of several related formats, either ind
           bounds: [-1%, 0.1#]
     #+end_src
 
-  3. A list of simple fixed values, in a group:
+  3. A list of simple fixed values, in a group, with implicit naming of the group features:
      
     #+begin_src yaml
-      cool_group:
+      cool_lines:
           wavelength: [9.7, 10.2, 15.8]
     #+end_src
        
-  4. With group-wide single parameter ~bounds~:
+  4. A /named/ set of values, inside a group:
+
+     #+begin_src yaml
+       cool_lines:
+           wavelength:
+               cool_line1: 9.7
+               other_line: 10.2
+     #+end_src
+
+  5. With group-wide single parameter ~bounds~:
 
       #+begin_src yaml
         cool_group:
             bounds: [-0.1#, 1%]
             wavelength: [9.7, 10.2, 15.8]
       #+end_src
-
-  5. A /named/ set of values, inside a group:
-
-     #+begin_src yaml
-       cool_group:
-           wavelength:
-               cool_line: 9.7
-               other_line: 10.2
-     #+end_src
      
-  6. Multiple value sets in a group, with /named/ bounds (in case more parameters than ~wavelength~ are specified):
+  6. Multiple value sets in a group, with /named/ bounds (equivalent to the above, but useful in case more parameters than ~wavelength~ are specified for the group):
 
       #+begin_src yaml
         cool_group:
