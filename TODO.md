@@ -1,3 +1,14 @@
+
+# November, 2022 Community Workshop TODOs:
+
+- Complete and test PR #233.
+- Take a look at the [233 Docs](https://pahfit--233.org.readthedocs.build/en/233/)
+- Simple example notebooks! STScI "live" notebook hosting? 
+- Add example data sets to data/.
+
+
+# Older notes
+
 * Input Model Pack format:
     * Human readable/editable
     * How much expressiveness and adaptability to plan for?  At least as much as we (development group) need for our science needs (and packs)
